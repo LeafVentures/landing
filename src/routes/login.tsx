@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GROK_PROVIDERS, authEnabled, signIn } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
+import { KKMark } from "@/components/landing/KKMark";
 
 export const Route = createFileRoute("/login")({ component: Login });
 
@@ -9,7 +10,8 @@ function Login() {
     <main className="relative grid min-h-screen place-items-center bg-bg px-6 text-fg">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(159,184,150,0.08),transparent_55%)]" />
       <div className="relative w-full max-w-sm rounded-xl border border-line bg-surface p-8">
-        <Link to="/" className="font-display text-xl tracking-tight text-fg">
+        <Link to="/" className="flex items-center gap-2.5 font-display text-xl tracking-tight text-fg">
+          <KKMark className="h-6 w-auto" />
           KlimaKarma
         </Link>
         <h1 className="mt-6 font-display text-3xl tracking-tight">Anmelden</h1>
