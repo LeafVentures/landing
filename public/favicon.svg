@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0c1210"/>
-  <path d="M16 5C12.2 11.2 10.2 16 10.2 20.2c0 3.6 2.4 5.8 5.8 5.8s5.8-2.2 5.8-5.8C21.8 16 19.8 11.2 16 5z" fill="#9fb896"/>
-  <path d="M16 11.5v13.2" stroke="#0c1210" stroke-width="1.35" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0D0D0D"/><g transform="translate(112.63999999999999,132.35199999999998) scale(1.7920000000000003)"><clipPath id="kkc"><path d="M0 6Q0 0 6 0H20Q26 0 26 6V46L56 5Q60 0 66 0H84Q95 0 88 9L50 57L90 111Q96 120 85 120H69Q63 120 59 115L26 70V114Q26 120 20 120H6Q0 120 0 114Z"/></clipPath><g transform="translate(25,0) skewX(-10)"><path d="M0 6Q0 0 6 0H20Q26 0 26 6V46L56 5Q60 0 66 0H84Q95 0 88 9L50 57L90 111Q96 120 85 120H69Q63 120 59 115L26 70V114Q26 120 20 120H6Q0 120 0 114Z" transform="translate(38,18)" fill="#0A7F45"/><path d="M0 6Q0 0 6 0H20Q26 0 26 6V46L56 5Q60 0 66 0H84Q95 0 88 9L50 57L90 111Q96 120 85 120H69Q63 120 59 115L26 70V114Q26 120 20 120H6Q0 120 0 114Z" fill="#00E676"/><g clip-path="url(#kkc)"><path d="M0 6Q0 0 6 0H20Q26 0 26 6V46L56 5Q60 0 66 0H84Q95 0 88 9L50 57L90 111Q96 120 85 120H69Q63 120 59 115L26 70V114Q26 120 20 120H6Q0 120 0 114Z" transform="translate(38,18)" fill="#05B25C"/></g></g></g></svg>

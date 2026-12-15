@@ -1,6 +1,7 @@
 import { Bike, Leaf, QrCode, ShieldCheck, Store, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JoinForm } from "./JoinForm";
+import { KKMark } from "./KKMark";
 
 const STEPS = [
   {
@@ -136,9 +137,7 @@ export function PageSections() {
       <footer className="border-t border-line/70 bg-bg px-5 py-10 text-sm text-subtle md:px-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-fg">
-              <Leaf className="size-4" />
-            </span>
+            <KKMark className="h-6 w-auto" />
             <span className="font-display text-fg">KlimaKarma</span>
             <span className="ml-2 text-xs">© 2026 · Verifizierte Nachhaltigkeit aus Deutschland</span>
           </div>
