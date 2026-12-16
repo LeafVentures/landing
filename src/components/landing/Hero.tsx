@@ -1,13 +1,19 @@
 import { Leaf, QrCode, MapPin, ArrowRight } from "lucide-react";
 import { JoinForm } from "./JoinForm";
 
+// Negative Delays: Jedes Blatt startet bereits mitten in seinem Durchlauf, dadurch sind von Anfang an
+// mehrere Blätter über die Seite verteilt. (Positive Delays ließen die wartenden Blätter oben am Rand
+// bzw. hinter der Kopfzeile stehen, sodass anfangs nur ein Blatt fiel.)
 const LEAVES = [
-  { left: "8%", delay: "0s", dur: "17s", size: 16 },
-  { left: "23%", delay: "6s", dur: "21s", size: 11 },
-  { left: "44%", delay: "11s", dur: "19s", size: 14 },
-  { left: "67%", delay: "3s", dur: "23s", size: 10 },
-  { left: "82%", delay: "9s", dur: "18s", size: 15 },
-  { left: "93%", delay: "14s", dur: "20s", size: 12 },
+  { left: "8%", delay: "-2s", dur: "17s", size: 16 },
+  { left: "23%", delay: "-13s", dur: "21s", size: 11 },
+  { left: "44%", delay: "-6s", dur: "19s", size: 14 },
+  { left: "67%", delay: "-17s", dur: "23s", size: 10 },
+  { left: "82%", delay: "-9s", dur: "18s", size: 15 },
+  { left: "93%", delay: "-4s", dur: "20s", size: 12 },
+  { left: "15%", delay: "-15s", dur: "22s", size: 9 },
+  { left: "56%", delay: "-11s", dur: "16s", size: 13 },
+  { left: "75%", delay: "-19s", dur: "24s", size: 10 },
 ];
 
 export function Hero() {

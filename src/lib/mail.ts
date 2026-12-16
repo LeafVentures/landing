@@ -144,7 +144,11 @@ export function resendMailer(
     },
     async sendSignupNotification(input) {
       try {
-        return await resendSend(fetchFn, apiKey, { ...buildNotifyMail(input), to: notifyTo });
+        const siteUrl = env.SITE_URL?.trim() || undefined;
+        return await resendSend(fetchFn, apiKey, {
+          ...buildNotifyMail({ ...input, siteUrl }),
+          to: notifyTo,
+        });
       } catch (err) {
         console.error("[mail:resend] notify failed:", err instanceof Error ? err.name : "unknown");
         return { delivered: false };
@@ -177,7 +181,7 @@ function consoleMailer(env: NodeJS.ProcessEnv): ConfirmationMailer {
       return { delivered: true };
     },
     async sendSignupNotification(input) {
-      const msg = buildNotifyMail(input);
+      const msg = buildNotifyMail({ ...input, siteUrl: env.SITE_URL?.trim() || undefined });
       const to = env.WAITLIST_NOTIFY_TO?.trim() || DEFAULT_NOTIFY_TO;
       console.log(`[mail:console] notify subject=${JSON.stringify(msg.subject)}`);
       await write({ kind: "notify", to, ...msg });
