@@ -1,37 +1,58 @@
 import { Leaf, QrCode, MapPin, ArrowRight } from "lucide-react";
 import { JoinForm } from "./JoinForm";
 
-// Negative Delays: Jedes Blatt startet bereits mitten in seinem Durchlauf, dadurch sind von Anfang an
-// mehrere Blätter über die Seite verteilt. (Positive Delays ließen die wartenden Blätter oben am Rand
-// bzw. hinter der Kopfzeile stehen, sodass anfangs nur ein Blatt fiel.)
+// Fallende Blätter im Hintergrund. Negative Delays: jedes Blatt startet mitten in seinem Durchlauf.
+// Unterhalb von lg (Hero einspaltig, wie auf dem Handy) bleibt alles exakt wie bisher: 9 Blätter in
+// einer absoluten Ebene in der Hero-Section.
+// Ab lg (Hero zweispaltig, Desktop) wird die Ebene "fixed" über das ganze Fenster gelegt, mit 18
+// größeren, helleren Blättern. Grund: Auf Desktop ist die Hero-Section nur ~940 px hoch, dort wurden
+// Blätter auf hohen Fenstern (z. B. 1080 px) unten abgeschnitten.
+// left/delay/dur/size = Werte unterhalb lg, dLeft/dDelay/dDur/dSize = Werte ab lg (siehe styles.css).
 const LEAVES = [
-  { left: "8%", delay: "-2s", dur: "17s", size: 16 },
-  { left: "23%", delay: "-13s", dur: "21s", size: 11 },
-  { left: "44%", delay: "-6s", dur: "19s", size: 14 },
-  { left: "67%", delay: "-17s", dur: "23s", size: 10 },
-  { left: "82%", delay: "-9s", dur: "18s", size: 15 },
-  { left: "93%", delay: "-4s", dur: "20s", size: 12 },
-  { left: "15%", delay: "-15s", dur: "22s", size: 9 },
-  { left: "56%", delay: "-11s", dur: "16s", size: 13 },
-  { left: "75%", delay: "-19s", dur: "24s", size: 10 },
+  { left: "8%", delay: "-2s", dur: "17s", size: 16, dLeft: "3%", dDelay: "-1s", dDur: "18s", dSize: 19 },
+  { left: "23%", delay: "-13s", dur: "21s", size: 11, dLeft: "9%", dDelay: "-9s", dDur: "20s", dSize: 14 },
+  { left: "44%", delay: "-6s", dur: "19s", size: 14, dLeft: "14%", dDelay: "-4s", dDur: "16s", dSize: 22 },
+  { left: "67%", delay: "-17s", dur: "23s", size: 10, dLeft: "19%", dDelay: "-14s", dDur: "23s", dSize: 16 },
+  { left: "82%", delay: "-9s", dur: "18s", size: 15, dLeft: "25%", dDelay: "-6s", dDur: "15s", dSize: 25 },
+  { left: "93%", delay: "-4s", dur: "20s", size: 12, dLeft: "30%", dDelay: "-11s", dDur: "21s", dSize: 18 },
+  { left: "15%", delay: "-15s", dur: "22s", size: 9, dLeft: "36%", dDelay: "-2s", dDur: "13s", dSize: 17 },
+  { left: "56%", delay: "-11s", dur: "16s", size: 13, dLeft: "41%", dDelay: "-16s", dDur: "19s", dSize: 24 },
+  { left: "75%", delay: "-19s", dur: "24s", size: 10, dLeft: "47%", dDelay: "-7s", dDur: "22s", dSize: 15 },
+  { left: "52%", delay: "-12s", dur: "17s", size: 20, dLeft: "52%", dDelay: "-12s", dDur: "17s", dSize: 20, desktopOnly: true },
+  { left: "58%", delay: "-3s", dur: "24s", size: 16, dLeft: "58%", dDelay: "-3s", dDur: "24s", dSize: 16, desktopOnly: true },
+  { left: "63%", delay: "-9s", dur: "14s", size: 23, dLeft: "63%", dDelay: "-9s", dDur: "14s", dSize: 23, desktopOnly: true },
+  { left: "69%", delay: "-5s", dur: "18s", size: 26, dLeft: "69%", dDelay: "-5s", dDur: "18s", dSize: 26, desktopOnly: true },
+  { left: "74%", delay: "-15s", dur: "21s", size: 13, dLeft: "74%", dDelay: "-15s", dDur: "21s", dSize: 13, desktopOnly: true },
+  { left: "80%", delay: "-8s", dur: "15s", size: 22, dLeft: "80%", dDelay: "-8s", dDur: "15s", dSize: 22, desktopOnly: true },
+  { left: "85%", delay: "-1s", dur: "23s", size: 17, dLeft: "85%", dDelay: "-1s", dDur: "23s", dSize: 17, desktopOnly: true },
+  { left: "91%", delay: "-13s", dur: "16s", size: 25, dLeft: "91%", dDelay: "-13s", dDur: "16s", dSize: 25, desktopOnly: true },
+  { left: "96%", delay: "-6s", dur: "19s", size: 21, dLeft: "96%", dDelay: "-6s", dDur: "19s", dSize: 21, desktopOnly: true },
 ];
 
 export function Hero() {
   return (
     <section className="relative z-10 px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24">
       {/* floating leaves, purely atmospheric */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        aria-hidden
+        className="leaf-layer pointer-events-none absolute inset-0 overflow-hidden"
+      >
         {LEAVES.map((l, i) => (
           <Leaf
             key={i}
-            className="leaf"
-            style={{
-              left: l.left,
-              width: l.size,
-              height: l.size,
-              animationDelay: l.delay,
-              animationDuration: l.dur,
-            }}
+            className={l.desktopOnly ? "leaf leaf-desktop" : "leaf"}
+            style={
+              {
+                "--l": l.left,
+                "--d": l.delay,
+                "--t": l.dur,
+                "--s": l.size + "px",
+                "--dl": l.dLeft,
+                "--dd": l.dDelay,
+                "--dt": l.dDur,
+                "--ds": l.dSize + "px",
+              } as React.CSSProperties
+            }
           />
         ))}
       </div>

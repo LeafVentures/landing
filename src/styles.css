@@ -175,10 +175,44 @@ a {
 }
 .leaf {
   position: absolute;
+  left: var(--l);
+  width: var(--s);
+  height: var(--s);
   color: color-mix(in oklab, var(--color-accent) 70%, var(--color-moss));
   opacity: 0.5;
   animation: drift linear infinite;
+  animation-delay: var(--d);
+  animation-duration: var(--t);
   will-change: transform;
+}
+.leaf-desktop {
+  display: none;
+}
+/* Desktop (ab lg = 64rem, Hero zweispaltig): Fenster-weite Ebene, 18 groessere, hellere Blaetter. */
+@media (min-width: 64rem) {
+  .leaf-layer {
+    position: fixed;
+    z-index: 1;
+  }
+  .leaf,
+  .leaf-desktop {
+    display: block;
+    top: 0;
+    left: var(--dl);
+    width: var(--ds);
+    height: var(--ds);
+    color: #b9d6a6;
+    opacity: 0.8;
+    animation-name: drift-desktop;
+    animation-delay: var(--dd);
+    animation-duration: var(--dt);
+  }
+  @keyframes drift-desktop {
+    from { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+    8% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    to { transform: translateY(110vh) translateX(6vw) rotate(220deg); opacity: 0; }
+  }
 }
 @keyframes drift {
   from { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
