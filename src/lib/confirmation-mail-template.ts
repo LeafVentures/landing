@@ -148,7 +148,17 @@ function layout(opts: {
     esc(opts.origin) +
     '/" style="color:' +
     C.muted +
-    ';text-decoration:none;">klimakarma.app</a>\n' +
+    ';text-decoration:none;">klimakarma.app</a>' +
+    ' &middot; <a href="' +
+    esc(opts.origin) +
+    '/datenschutz" style="color:' +
+    C.muted +
+    ';text-decoration:underline;">Datenschutz</a>' +
+    ' &middot; <a href="' +
+    esc(opts.origin) +
+    '/impressum" style="color:' +
+    C.muted +
+    ';text-decoration:underline;">Impressum</a>\n' +
     "</td>\n</tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td>\n</tr>\n</table>\n</body>\n</html>"
   );
 }
@@ -216,6 +226,7 @@ export function buildConfirmationMail(input: ConfirmationMailTemplateInput): {
     "",
     "--",
     "KlimaKarma · klimakarma.app",
+      "Datenschutz: " + origin + "/datenschutz · Impressum: " + origin + "/impressum",
   ].join("\n");
 
   const p = (s: string) =>
@@ -350,6 +361,7 @@ export function buildNotifyMail(input: { email: string; confirmedAt: Date; siteU
       "",
       "--",
       "KlimaKarma · klimakarma.app",
+      "Datenschutz: " + origin + "/datenschutz · Impressum: " + origin + "/impressum",
     ].join("\n"),
     html: layout({
       origin,

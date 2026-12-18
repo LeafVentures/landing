@@ -1,0 +1,184 @@
+// Tests Newsletter-DOI (Mailer gemockt, PGLite im Speicher, kein Netz, keine echte DB).
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+
+register("./ts-ext-loader.mjs", pathToFileURL("./scripts/"));
+
+const test = (await import("node:test")).default;
+const assert = (await import("node:assert/strict")).default;
+const { readFile, readdir } = await import("node:fs/promises");
+const { PGlite } = await import("@electric-sql/pglite");
+const core = await import("../src/lib/newsletter-core.ts");
+const { signup: wlSignup } = await import("../src/lib/waitlist-core.ts");
+
+async function freshDb() {
+  const db = new PGlite();
+  const files = (await readdir("migrations")).filter((f) => f.endsWith(".sql")).sort();
+  for (const f of files) await db.exec(await readFile("migrations/" + f, "utf8"));
+  // Migration ist idempotent: zweites Anwenden darf nicht scheitern.
+  await db.exec(await readFile("migrations/0005_newsletter.sql", "utf8"));
+  const sql = async (strings, ...values) => {
+    let text = strings[0];
+    values.forEach((_, i) => (text += "$" + (i + 1) + strings[i + 1]));
+    return (await db.query(text, values)).rows;
+  };
+  sql.query = async (text, params) => (await db.query(text, params)).rows;
+  return { db, sql };
+}
+
+function fakeMailer() {
+  const sent = [];
+  return {
+    sent,
+    name: "fake",
+    delivers: true,
+    async sendConfirmationMail() { return { delivered: true }; },
+    async sendMail(msg) { sent.push(msg); return { delivered: true }; },
+  };
+}
+
+const deps = (sql, mailer, now) => ({ sql, mailer, siteUrl: "https://klimakarma.app", now: now ? () => now : undefined });
+const tokenFrom = (url) => decodeURIComponent(new URL(url).searchParams.get("t"));
+
+test("migration 0005 enthält kein BEGIN/COMMIT", async () => {
+  const s = await readFile("migrations/0005_newsletter.sql", "utf8");
+  assert.doesNotMatch(s, /^\s*(BEGIN|COMMIT)\b/im);
+});
+
+test("Anmeldung -> DOI-Mail mit Abmeldelink + List-Unsubscribe, Bestätigung", async () => {
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  assert.equal(await core.newsletterSignup(deps(sql, m), { email: " A@Example.org " }), "pending");
+  assert.equal(m.sent.length, 1);
+  const mail = m.sent[0];
+  assert.equal(mail.to, "a@example.org");
+  assert.match(mail.text, /\/newsletter\/abmelden\?t=/);
+  assert.match(mail.headers["List-Unsubscribe"], /\/api\/newsletter\/unsubscribe\?t=/);
+  assert.equal(mail.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+  const row = (await db.query("select status, confirm_token_hash, unsub_token from newsletter_subscribers")).rows[0];
+  assert.equal(row.status, "pending");
+  const confirmUrl = mail.text.match(/https:\S*bestaetigen\?t=\S+/)[0];
+  const ct = tokenFrom(confirmUrl);
+  assert.notEqual(row.confirm_token_hash, ct);
+  assert.equal(await core.newsletterConfirm(sql, ct), "confirmed");
+  assert.equal(await core.newsletterConfirm(sql, ct), "invalid");
+  await db.close();
+});
+
+test("Honeypot, ungültige Adresse, Cooldown und 24h-Cap", async () => {
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  const t0 = new Date("2026-12-18T10:00:00Z");
+  assert.equal(await core.newsletterSignup(deps(sql, m, t0), { email: "bot@example.org", honeypot: "x" }), "pending");
+  assert.equal((await db.query("select count(*)::int c from newsletter_subscribers")).rows[0].c, 0);
+  assert.equal(await core.newsletterSignup(deps(sql, m), { email: "nope" }), "invalid");
+  await core.newsletterSignup(deps(sql, m, t0), { email: "b@example.org" });
+  await core.newsletterSignup(deps(sql, m, new Date(t0.getTime() + 60_000)), { email: "b@example.org" });
+  assert.equal(m.sent.length, 1, "Cooldown 10 min");
+  for (let i = 1; i <= 6; i++) {
+    await core.newsletterSignup(deps(sql, m, new Date(t0.getTime() + i * 11 * 60_000)), { email: "b@example.org" });
+  }
+  assert.equal(m.sent.length, core.NL_MAX_SENDS_PER_DAY, "24h-Cap");
+  // bestätigte Adresse: kein erneuter Versand, gleiche Antwort
+  const ct = tokenFrom(m.sent[0].text.match(/https:\S*bestaetigen\?t=\S+/)[0]);
+  assert.equal(await core.newsletterConfirm(sql, ct, new Date(t0.getTime() + 3600_000)), "invalid", "alter Token durch Resend ersetzt");
+  await db.close();
+});
+
+test("Abmelden wirkt nur auf Newsletter, nicht auf Warteliste; IP-Limit", async () => {
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  await wlSignup({ sql, mailer: m, siteUrl: "https://klimakarma.app" }, "c@example.org");
+  await core.newsletterSignup(deps(sql, m), { email: "c@example.org" });
+  const nlMail = m.sent.find((x) => x.headers);
+  const unsub = (await db.query("select unsub_token from newsletter_subscribers")).rows[0].unsub_token;
+  assert.ok(nlMail.text.includes(unsub));
+  assert.equal(await core.newsletterUnsubscribe(sql, unsub), "unsubscribed");
+  assert.equal(await core.newsletterUnsubscribe(sql, unsub), "already");
+  assert.equal(await core.newsletterUnsubscribe(sql, "x".repeat(43)), "invalid");
+  const wl = (await db.query("select doi_status from waitlist where email = 'c@example.org'")).rows[0];
+  assert.equal(wl.doi_status, "pending");
+  const h = core.nlIpHash("1.2.3.4", "s");
+  assert.notEqual(h, "1.2.3.4");
+  const res = [];
+  for (let i = 0; i < core.NL_IP_MAX_PER_WINDOW + 1; i++) res.push(await core.nlCheckIpLimit(sql, h));
+  assert.equal(res.at(-1), false);
+  assert.equal(res[0], true);
+  await db.close();
+});
+
+const tpl = await import("../src/lib/newsletter-template.ts");
+
+test("DE/EN: Sprache wird gespeichert, Default de, ungültig -> de, bei erneuter unbestätigter Anmeldung aktualisiert", async () => {
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  const t0 = new Date("2026-12-18T10:00:00Z");
+  const loc = async (e) => (await db.query("select locale from newsletter_subscribers where email = $1", [e])).rows[0].locale;
+  await core.newsletterSignup(deps(sql, m, t0), { email: "d1@example.org" });
+  assert.equal(await loc("d1@example.org"), "de");
+  await core.newsletterSignup(deps(sql, m, t0), { email: "d2@example.org", locale: "fr" });
+  assert.equal(await loc("d2@example.org"), "de");
+  await core.newsletterSignup(deps(sql, m, t0), { email: "e1@example.org", locale: "en" });
+  assert.equal(await loc("e1@example.org"), "en");
+  // erneut, noch im Cooldown: Sprache wird trotzdem aktualisiert, keine neue Mail
+  const before = m.sent.length;
+  await core.newsletterSignup(deps(sql, m, new Date(t0.getTime() + 60_000)), { email: "e1@example.org", locale: "de" });
+  assert.equal(await loc("e1@example.org"), "de");
+  assert.equal(m.sent.length, before);
+  // bestätigt: Sprache bleibt unverändert
+  await core.newsletterSignup(deps(sql, m, new Date(t0.getTime() + 11 * 60_000)), { email: "e1@example.org", locale: "en" });
+  const ct = tokenFrom(m.sent.at(-1).text.match(/https:\S*bestaetigen\?t=\S+/)[0]);
+  assert.equal(await core.newsletterConfirm(sql, ct, new Date(t0.getTime() + 12 * 60_000)), "confirmed");
+  await core.newsletterSignup(deps(sql, m, new Date(t0.getTime() + 60 * 60_000)), { email: "e1@example.org", locale: "de" });
+  assert.equal(await loc("e1@example.org"), "en");
+  await db.close();
+});
+
+test("DOI-Mail zweisprachig, Links mit lang, gespeicherte Sprache per Token abrufbar", async () => {
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  await core.newsletterSignup(deps(sql, m), { email: "en@example.org", locale: "en" });
+  await core.newsletterSignup(deps(sql, m), { email: "de@example.org", locale: "de" });
+  const [en, de] = m.sent;
+  assert.match(en.subject, /confirm your KlimaKarma newsletter/);
+  assert.match(en.text, /weekly KlimaKarma newsletter/);
+  assert.match(en.text, /bestaetigen\?t=[^&\s]+&lang=en/);
+  assert.match(en.text, /abmelden\?t=[^&\s]+&lang=en/);
+  assert.match(en.html, /lang="en"/);
+  assert.match(de.subject, /Bitte bestätige/);
+  assert.match(de.text, /wöchentlichen KlimaKarma-Newsletter/);
+  assert.match(de.text, /lang=de/);
+  const ct = tokenFrom(en.text.match(/https:\S*bestaetigen\?t=\S+/)[0]);
+  assert.equal(await core.newsletterLocaleForToken(sql, "confirm", ct), "en");
+  const ut = (await db.query("select unsub_token from newsletter_subscribers where email = 'de@example.org'")).rows[0].unsub_token;
+  assert.equal(await core.newsletterLocaleForToken(sql, "unsub", ut), "de");
+  assert.equal(await core.newsletterLocaleForToken(sql, "unsub", "x".repeat(43)), null);
+  const consent = (await db.query("select consent_text from newsletter_subscribers where email = 'en@example.org'")).rows[0].consent_text;
+  assert.match(consent, /weekly/);
+  await db.close();
+});
+
+test("Newsletter-Ausgabe: 16:9-Titelbild optional, URL-Prüfung, Escaping, Abmeldung + Header in DE/EN", async () => {
+  const base = { siteUrl: "https://klimakarma.app", unsubToken: "A".repeat(43), subject: "KW 1", title: "Titel <b>", paragraphs: ["Absatz & mehr"] };
+  const noImg = tpl.renderNewsletterIssue({ ...base, locale: "de" });
+  assert.doesNotMatch(noImg.html, /<img/);
+  assert.match(noImg.html, /Titel &lt;b&gt;/);
+  assert.match(noImg.html, /Absatz &amp; mehr/);
+  assert.match(noImg.html, /abmelden\?t=A+&amp;lang=de/);
+  assert.equal(noImg.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+
+  const img = tpl.renderNewsletterIssue({ ...base, locale: "en", heroImage: { url: "https://cdn.example.org/hero.jpg", alt: 'Bild "x" <i>' } });
+  assert.match(img.html, /<img src="https:\/\/cdn\.example\.org\/hero\.jpg"/);
+  assert.match(img.html, /aspect-ratio:16 \/ 9;object-fit:cover/);
+  assert.match(img.html, /width="600"/);
+  assert.match(img.html, /alt="Bild &quot;x&quot; &lt;i&gt;"/);
+  assert.match(img.html, /lang="en"/);
+  assert.match(img.html, /Unsubscribe<\/a>/);
+  assert.match(img.text, /abmelden\?t=A+&lang=en/);
+  assert.match(img.headers["List-Unsubscribe"], /unsubscribe\?t=/);
+
+  for (const bad of ["http://cdn.example.org/a.jpg", "javascript:alert(1)", 'https://x.org/a".jpg', "https://x.org/a b.jpg", "not a url"]) {
+    const r = tpl.renderNewsletterIssue({ ...base, heroImage: { url: bad, alt: "x" } });
+    assert.doesNotMatch(r.html, /<img/, bad);
+  }
+});

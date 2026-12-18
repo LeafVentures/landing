@@ -1,6 +1,7 @@
 import { Bike, Leaf, QrCode, ShieldCheck, Store, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JoinForm } from "./JoinForm";
+import { NewsletterSignup } from "./NewsletterSignup";
 import { KKMark } from "./KKMark";
 
 const STEPS = [
@@ -134,6 +135,8 @@ export function PageSections() {
         </div>
       </section>
 
+      <NewsletterSignup />
+
       <footer className="border-t border-line/70 bg-bg px-5 py-10 text-sm text-subtle md:px-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2.5">
@@ -144,7 +147,7 @@ export function PageSections() {
           <nav className="flex flex-wrap gap-5 text-xs">
             <a href="/impressum" className="transition-colors hover:text-fg">Impressum</a>
             <a href="/datenschutz" className="transition-colors hover:text-fg">Datenschutz</a>
-            <a href="mailto:hallo@klimakarma.app" className="transition-colors hover:text-fg">Kontakt</a>
+            <a href="mailto:team@klimakarma.app" className="transition-colors hover:text-fg">Kontakt</a>
           </nav>
         </div>
       </footer>

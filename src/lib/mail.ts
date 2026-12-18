@@ -48,6 +48,16 @@ export interface ConfirmationMailer {
   sendConfirmationMail(input: ConfirmationMailInput): Promise<SendResult>;
   /** Info-Mail an das Team nach Bestätigung. Fehler dürfen die Bestätigung nicht brechen. */
   sendSignupNotification?(input: { email: string; confirmedAt: Date }): Promise<SendResult>;
+  /** Generischer Versand (Newsletter). Optional, damit bestehende Adapter weiter passen. */
+  sendMail?(msg: GenericMail): Promise<SendResult>;
+}
+
+export interface GenericMail {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+  headers?: Record<string, string>;
 }
 
 export class MailConfigError extends Error {
@@ -74,6 +84,8 @@ export function maskEmail(email: string): string {
   return `${email[0]}***@${domain[0] ?? ""}***${dot > 0 ? domain.slice(dot) : ""}`;
 }
 
+const NEWSLETTER_FROM = "KlimaKarma <team@klimakarma.app>";
+
 export const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 type FetchLike = typeof fetch;
@@ -84,6 +96,8 @@ interface OutgoingMail {
   subject: string;
   text: string;
   html?: string;
+  /** Zusätzliche Mail-Header, z. B. List-Unsubscribe (Newsletter). */
+  headers?: Record<string, string>;
 }
 
 async function resendSend(
@@ -103,6 +117,7 @@ async function resendSend(
       subject: msg.subject,
       text: msg.text,
       ...(msg.html ? { html: msg.html } : {}),
+      ...(msg.headers ? { headers: msg.headers } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -154,6 +169,14 @@ export function resendMailer(
         return { delivered: false };
       }
     },
+    async sendMail(msg) {
+      try {
+        return await resendSend(fetchFn, apiKey, { ...msg, from: NEWSLETTER_FROM });
+      } catch (err) {
+        console.error("[mail:resend] send failed:", err instanceof Error ? err.name : "unknown");
+        return { delivered: false };
+      }
+    },
   };
 }
 
@@ -185,6 +208,11 @@ function consoleMailer(env: NodeJS.ProcessEnv): ConfirmationMailer {
       const to = env.WAITLIST_NOTIFY_TO?.trim() || DEFAULT_NOTIFY_TO;
       console.log(`[mail:console] notify subject=${JSON.stringify(msg.subject)}`);
       await write({ kind: "notify", to, ...msg });
+      return { delivered: true };
+    },
+    async sendMail(msg) {
+      console.log("[mail:console] generic to=" + maskEmail(msg.to) + " subject=" + JSON.stringify(msg.subject));
+      await write({ kind: "generic", from: NEWSLETTER_FROM, ...msg });
       return { delivered: true };
     },
   };

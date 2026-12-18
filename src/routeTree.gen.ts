@@ -11,8 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BestaetigenRouteImport } from './routes/bestaetigen'
+import { Route as DatenschutzRouteImport } from './routes/datenschutz'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NewsletterAbmeldenRouteImport } from './routes/newsletter.abmelden'
+import { Route as NewsletterBestaetigenRouteImport } from './routes/newsletter.bestaetigen'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiNewsletterUnsubscribeRouteImport } from './routes/api/newsletter/unsubscribe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,9 +29,29 @@ const BestaetigenRoute = BestaetigenRouteImport.update({
   path: '/bestaetigen',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DatenschutzRoute = DatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterAbmeldenRoute = NewsletterAbmeldenRouteImport.update({
+  id: '/newsletter/abmelden',
+  path: '/newsletter/abmelden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterBestaetigenRoute = NewsletterBestaetigenRouteImport.update({
+  id: '/newsletter/bestaetigen',
+  path: '/newsletter/bestaetigen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -34,52 +59,93 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNewsletterUnsubscribeRoute =
+  ApiNewsletterUnsubscribeRouteImport.update({
+    id: '/api/newsletter/unsubscribe',
+    path: '/api/newsletter/unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bestaetigen': typeof BestaetigenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
+  '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bestaetigen': typeof BestaetigenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
+  '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/bestaetigen': typeof BestaetigenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
+  '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/bestaetigen'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/newsletter/abmelden'
+    | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/unsubscribe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/bestaetigen'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/newsletter/abmelden'
+    | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/unsubscribe'
   id:
     | '__root__'
     | '/'
     | '/bestaetigen'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/newsletter/abmelden'
+    | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/unsubscribe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BestaetigenRoute: typeof BestaetigenRoute
+  DatenschutzRoute: typeof DatenschutzRoute
+  ImpressumRoute: typeof ImpressumRoute
   LoginRoute: typeof LoginRoute
+  NewsletterAbmeldenRoute: typeof NewsletterAbmeldenRoute
+  NewsletterBestaetigenRoute: typeof NewsletterBestaetigenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiNewsletterUnsubscribeRoute: typeof ApiNewsletterUnsubscribeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -98,11 +164,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BestaetigenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/datenschutz': {
+      id: '/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/datenschutz'
+      preLoaderRoute: typeof DatenschutzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter/abmelden': {
+      id: '/newsletter/abmelden'
+      path: '/newsletter/abmelden'
+      fullPath: '/newsletter/abmelden'
+      preLoaderRoute: typeof NewsletterAbmeldenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter/bestaetigen': {
+      id: '/newsletter/bestaetigen'
+      path: '/newsletter/bestaetigen'
+      fullPath: '/newsletter/bestaetigen'
+      preLoaderRoute: typeof NewsletterBestaetigenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -112,14 +206,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/newsletter/unsubscribe': {
+      id: '/api/newsletter/unsubscribe'
+      path: '/api/newsletter/unsubscribe'
+      fullPath: '/api/newsletter/unsubscribe'
+      preLoaderRoute: typeof ApiNewsletterUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BestaetigenRoute: BestaetigenRoute,
+  DatenschutzRoute: DatenschutzRoute,
+  ImpressumRoute: ImpressumRoute,
   LoginRoute: LoginRoute,
+  NewsletterAbmeldenRoute: NewsletterAbmeldenRoute,
+  NewsletterBestaetigenRoute: NewsletterBestaetigenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiNewsletterUnsubscribeRoute: ApiNewsletterUnsubscribeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
