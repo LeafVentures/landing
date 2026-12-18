@@ -66,35 +66,149 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+const NL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+const NL_C = {
+  page: "#eef1ec",
+  card: "#ffffff",
+  header: "#080b0a",
+  ink: "#14201a",
+  body: "#3d4a42",
+  muted: "#6b7a70",
+  line: "#e1e7e0",
+  accent: "#9fb896",
+  green: "#0a7f45",
+};
+
+/** Origin (https) für Links und Logo; ungültige oder relative SITE_URL -> https://klimakarma.app. */
+export function nlSiteBase(siteUrl: string | undefined): string {
+  const raw = (siteUrl ?? "").trim();
+  try {
+    const u = new URL(raw);
+    if (u.protocol === "https:") return u.origin;
+    // Nur lokale Entwicklung darf http verwenden.
+    if (u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return u.origin;
+  } catch {
+    /* Fallback unten */
+  }
+  return "https://klimakarma.app";
+}
+
+/** Bestätigungs-Mail im KlimaKarma-Mail-Design (wie die Wartelisten-Bestätigung), DE & EN. */
 export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string, locale: NewsletterLocale = "de") {
-  const t = locale === "en"
+  const en = locale === "en";
+  const t = en
     ? {
-        subject: "Please confirm your KlimaKarma newsletter subscription",
+        subject: "One click: Confirm your KlimaKarma Newsletter",
+        preheader: "One click and you're in: confirm your weekly KlimaKarma newsletter.",
+        label: "Newsletter",
+        h1: "One click away from KlimaKarma",
         hello: "Hello,",
-        ask: "please confirm your subscription to the weekly KlimaKarma newsletter:",
-        link: "Confirm newsletter subscription",
-        valid: "This link is valid for 48 hours. You are only subscribed after confirming.",
+        ask: "great to have you! Please confirm your subscription to the weekly KlimaKarma newsletter:",
+        button: "Confirm subscription",
+        fallback: "Button not working? Copy this link into your browser:",
+        valid: "The link is valid for 48 hours. You are only subscribed after confirming.",
         ignore: "If you did not sign up, just ignore this email.",
-        unsub: "Don't want the newsletter? Unsubscribe here",
-        unsubLink: "Unsubscribe",
+        privacy: "Privacy",
+        imprint: "Imprint",
+        unsub: "Unsubscribe",
       }
     : {
-        subject: "Bitte bestätige deine Newsletter-Anmeldung bei KlimaKarma",
+        subject: "Kurz bestätigen: Dein KlimaKarma-Newsletter",
+        preheader: "Nur noch ein Klick: Bestätige deine Anmeldung zum wöchentlichen KlimaKarma-Newsletter.",
+        label: "Newsletter",
+        h1: "Noch ein Klick – dann bist du dabei",
         hello: "Hallo,",
-        ask: "bitte bestätige deine Anmeldung zum wöchentlichen KlimaKarma-Newsletter:",
-        link: "Newsletter-Anmeldung bestätigen",
+        ask: "schön, dass du dabei sein willst! Bitte bestätige deine Anmeldung zum wöchentlichen KlimaKarma-Newsletter:",
+        button: "Anmeldung bestätigen",
+        fallback: "Der Button funktioniert nicht? Kopiere diesen Link in deinen Browser:",
         valid: "Der Link ist 48 Stunden gültig. Erst nach der Bestätigung bist du angemeldet.",
         ignore: "Wenn du dich nicht angemeldet hast, ignoriere diese Mail einfach.",
-        unsub: "Keine Newsletter mehr erhalten? Hier abmelden",
-        unsubLink: "Hier abmelden",
+        privacy: "Datenschutz",
+        imprint: "Impressum",
+        unsub: "Abmelden",
       };
-  const text = [t.hello, "", t.ask, confirmUrl, "", t.valid, t.ignore, "", t.unsub + ":", unsubUrl, "", "KlimaKarma · team@klimakarma.app"].join("\\n");
+  let origin = "https://klimakarma.app";
+  try {
+    origin = nlSiteBase(new URL(confirmUrl).origin);
+  } catch {
+    /* Fallback */
+  }
+  const c = esc(confirmUrl);
+
+  const text = [
+    t.hello,
+    "",
+    t.ask,
+    confirmUrl,
+    "",
+    t.valid,
+    t.ignore,
+    "",
+    "--",
+    "KlimaKarma · " + origin.replace(/^https?:\/\//, ""),
+    t.privacy + ": " + origin + "/datenschutz · " + t.imprint + ": " + origin + "/impressum",
+    t.unsub + ": " + unsubUrl,
+  ].join("\n");
+
+  const p = (s: string, extra = "") =>
+    '<p style="margin:0 0 16px 0;font-family:' + NL_FONT + ";font-size:16px;line-height:26px;color:" + NL_C.body + ";" + extra + '">' + s + "</p>";
+
+  const button =
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">\n<tr>\n' +
+    '<td align="center" bgcolor="' + NL_C.green + '" style="background-color:' + NL_C.green + ';border-radius:12px;">\n' +
+    '<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="' + c +
+    '" style="height:52px;v-text-anchor:middle;width:280px;" arcsize="23%" stroke="f" fillcolor="' + NL_C.green +
+    '"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:17px;font-weight:bold;">' + esc(t.button) +
+    "</center></v:roundrect><![endif]-->\n" +
+    '<!--[if !mso]><!--><a href="' + c + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:16px 40px;font-family:' +
+    NL_FONT + ";font-size:17px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;background-color:" + NL_C.green +
+    ';">' + esc(t.button) + "</a><!--<![endif]-->\n</td>\n</tr>\n</table>";
+
+  const content = [
+    '<h1 style="margin:0 0 16px 0;font-family:' + NL_FONT + ";font-size:26px;line-height:34px;font-weight:700;color:" + NL_C.ink +
+      ';letter-spacing:-0.3px;">' + esc(t.h1) + "</h1>",
+    p(esc(t.hello)),
+    p(esc(t.ask)),
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px 0;"><tr><td align="center">' +
+      button + "</td></tr></table>",
+    '<p style="margin:0 0 6px 0;font-family:' + NL_FONT + ";font-size:13px;line-height:20px;color:" + NL_C.muted + ';text-align:center;">' + esc(t.fallback) + "</p>",
+    '<p style="margin:0 0 24px 0;font-family:' + NL_FONT + ';font-size:13px;line-height:20px;text-align:center;word-break:break-all;"><a href="' + c +
+      '" target="_blank" rel="noopener noreferrer" style="color:' + NL_C.green + ';text-decoration:underline;word-break:break-all;">' + c + "</a></p>",
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ' + NL_C.line +
+      ";padding-top:18px;font-family:" + NL_FONT + ";font-size:13px;line-height:20px;color:" + NL_C.muted + ';">' +
+      esc(t.ignore) + "<br>" + esc(t.valid) + "</td></tr></table>",
+  ].join("\n");
+
+  const footLink = (href: string, label: string) =>
+    '<a href="' + esc(href) + '" style="color:' + NL_C.muted + ';text-decoration:underline;">' + esc(label) + "</a>";
+
   const html =
-    '<div lang="' + locale + '"><p>' + t.hello + "</p><p>" + t.ask + "</p>" +
-    '<p><a href="' + esc(confirmUrl) + '">' + t.link + "</a></p>" +
-    "<p>" + t.valid + "<br>" + t.ignore + "</p>" +
-    '<p style="font-size:12px">' + t.unsub + ': <a href="' + esc(unsubUrl) + '">' + t.unsubLink + "</a>.</p>" +
-    '<p style="font-size:12px">KlimaKarma · team@klimakarma.app</p></div>';
+    '<!doctype html>\n<html lang="' + locale + '" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">\n<head>\n' +
+    '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+    '<meta name="x-apple-disable-message-reformatting">\n<meta name="color-scheme" content="light">\n<meta name="supported-color-schemes" content="light">\n' +
+    "<title>" + esc(t.subject) + "</title>\n<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->\n</head>\n" +
+    '<body style="margin:0;padding:0;background-color:' + NL_C.page + ';-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">\n' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">' + esc(t.preheader) + "</div>\n" +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.page + '" style="background-color:' + NL_C.page + ';">\n<tr>\n' +
+    '<td align="center" style="padding:32px 12px;">\n<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->\n' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">\n<tr>\n' +
+    '<td bgcolor="' + NL_C.header + '" style="background-color:' + NL_C.header + ';border-radius:16px 16px 0 0;padding:22px 32px;">\n' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n<tr>\n' +
+    '<td valign="middle" style="font-family:' + NL_FONT + ';font-size:20px;line-height:24px;font-weight:600;color:#e8efe6;letter-spacing:-0.2px;">KlimaKarma</td>\n' +
+    '<td align="right" valign="middle" style="font-family:' + NL_FONT + ";font-size:12px;line-height:16px;letter-spacing:1.2px;text-transform:uppercase;color:" + NL_C.accent + ';">' + t.label + "</td>\n" +
+    '<td align="right" valign="middle" width="56" style="width:56px;padding-left:16px;"><img src="' + esc(origin + "/email/logo.png") +
+    '" width="46" height="44" alt="KlimaKarma" style="display:block;width:46px;height:44px;border:0;outline:none;text-decoration:none;"></td>\n' +
+    "</tr>\n</table>\n</td>\n</tr>\n" +
+    '<tr>\n<td height="4" bgcolor="' + NL_C.green + '" style="height:4px;line-height:4px;font-size:0;background-color:' + NL_C.green + ';">&nbsp;</td>\n</tr>\n' +
+    '<tr>\n<td bgcolor="' + NL_C.card + '" style="background-color:' + NL_C.card + ";padding:36px 32px 32px 32px;border-left:1px solid " + NL_C.line +
+    ";border-right:1px solid " + NL_C.line + ';">\n' + content + "\n</td>\n</tr>\n<tr>\n" +
+    '<td bgcolor="' + NL_C.card + '" align="center" style="background-color:' + NL_C.card + ";border-radius:0 0 16px 16px;border:1px solid " + NL_C.line +
+    ";border-top:1px solid " + NL_C.line + ";padding:18px 32px;font-family:" + NL_FONT + ";font-size:12px;line-height:18px;color:" + NL_C.muted + ';">\n' +
+    'KlimaKarma &middot; <a href="' + esc(origin) + '/" style="color:' + NL_C.muted + ';text-decoration:none;">klimakarma.app</a>' +
+    " &middot; " + footLink(origin + "/datenschutz", t.privacy) +
+    " &middot; " + footLink(origin + "/impressum", t.imprint) +
+    " &middot; " + footLink(unsubUrl, t.unsub) +
+    "\n</td>\n</tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td>\n</tr>\n</table>\n</body>\n</html>";
   return { subject: t.subject, text, html };
 }
 
@@ -115,7 +229,7 @@ export function newsletterListHeaders(unsubApiUrl: string, locale: NewsletterLoc
 }
 
 export function nlUrls(siteUrl: string, confirmToken: string, unsubToken: string, locale: NewsletterLocale = "de") {
-  const base = siteUrl.replace(/\/+$/, "");
+  const base = nlSiteBase(siteUrl);
   const lang = "&lang=" + locale;
   return {
     confirmUrl: base + "/newsletter/bestaetigen?t=" + encodeURIComponent(confirmToken) + lang,

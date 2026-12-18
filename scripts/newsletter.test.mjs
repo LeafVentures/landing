@@ -140,12 +140,12 @@ test("DOI-Mail zweisprachig, Links mit lang, gespeicherte Sprache per Token abru
   await core.newsletterSignup(deps(sql, m), { email: "en@example.org", locale: "en" });
   await core.newsletterSignup(deps(sql, m), { email: "de@example.org", locale: "de" });
   const [en, de] = m.sent;
-  assert.match(en.subject, /confirm your KlimaKarma newsletter/);
+  assert.equal(en.subject, "One click: Confirm your KlimaKarma Newsletter");
   assert.match(en.text, /weekly KlimaKarma newsletter/);
   assert.match(en.text, /bestaetigen\?t=[^&\s]+&lang=en/);
   assert.match(en.text, /abmelden\?t=[^&\s]+&lang=en/);
   assert.match(en.html, /lang="en"/);
-  assert.match(de.subject, /Bitte bestätige/);
+  assert.equal(de.subject, "Kurz bestätigen: Dein KlimaKarma-Newsletter");
   assert.match(de.text, /wöchentlichen KlimaKarma-Newsletter/);
   assert.match(de.text, /lang=de/);
   const ct = tokenFrom(en.text.match(/https:\S*bestaetigen\?t=\S+/)[0]);
@@ -181,4 +181,47 @@ test("Newsletter-Ausgabe: 16:9-Titelbild optional, URL-Prüfung, Escaping, Abmel
     const r = tpl.renderNewsletterIssue({ ...base, heroImage: { url: bad, alt: "x" } });
     assert.doesNotMatch(r.html, /<img/, bad);
   }
+});
+
+test("Bestaetigungs-Mail: absolute https-Links, echte Zeilenumbrueche, vollstaendiges HTML mit Button (DE & EN)", async () => {
+  const tok = "A".repeat(43);
+  for (const bad of ["", "   ", "/relativ", "klimakarma.app", "http://klimakarma.app", "ftp://x.y", undefined]) {
+    const u = core.nlUrls(bad, tok, tok, "de");
+    assert.ok(u.confirmUrl.startsWith("https://klimakarma.app/newsletter/bestaetigen?t="), String(bad) + " -> " + u.confirmUrl);
+    assert.ok(u.unsubUrl.startsWith("https://klimakarma.app/"));
+    assert.ok(u.unsubApiUrl.startsWith("https://klimakarma.app/api/newsletter/unsubscribe"));
+  }
+  assert.ok(core.nlUrls("https://klimakarma.app/", tok, tok).confirmUrl.startsWith("https://klimakarma.app/newsletter/"));
+  assert.ok(core.nlUrls("http://localhost:8080", tok, tok).confirmUrl.startsWith("http://localhost:8080/newsletter/"));
+
+  const { db, sql } = await freshDb();
+  const m = fakeMailer();
+  await core.newsletterSignup({ sql, mailer: m, siteUrl: "" }, { email: "de2@example.org", locale: "de" });
+  await core.newsletterSignup({ sql, mailer: m, siteUrl: "https://klimakarma.app" }, { email: "en2@example.org", locale: "en" });
+  assert.equal(m.sent.length, 2);
+  for (const mail of m.sent) {
+    assert.ok(!mail.text.includes("\\n"), "kein literales \\n im Text");
+    assert.ok(mail.text.includes("\n"), "echte Zeilenumbrueche im Text");
+    const urls = mail.text.match(/https:\/\/\S+/g) ?? [];
+    assert.ok(urls.length >= 3);
+    for (const u of urls) assert.ok(u.startsWith("https://klimakarma.app/"), u);
+    assert.match(mail.text, /^https:\/\/klimakarma\.app\/newsletter\/bestaetigen\?t=/m);
+    assert.match(mail.html, /^<!doctype html>/i);
+    assert.match(mail.html, /<html lang="(de|en)"/);
+    assert.match(mail.html, /<body[\s>]/);
+    assert.match(mail.html, /<\/html>\s*$/);
+    assert.ok(mail.html.includes('src="https://klimakarma.app/email/logo.png"'));
+    assert.match(mail.html, /<a href="https:\/\/klimakarma\.app\/newsletter\/bestaetigen\?t=[^"]+" target="_blank" rel="noopener noreferrer" style="display:inline-block/);
+    assert.match(mail.html, /<a href="https:\/\/klimakarma\.app\/newsletter\/bestaetigen\?t=[^"]+"[^>]*>https:\/\/klimakarma\.app\/newsletter\/bestaetigen/);
+    assert.ok(mail.html.includes('href="https://klimakarma.app/datenschutz"'));
+    assert.ok(mail.html.includes('href="https://klimakarma.app/impressum"'));
+    assert.match(mail.html, /href="https:\/\/klimakarma\.app\/newsletter\/abmelden\?t=/);
+    assert.ok(!mail.html.includes("\\n"));
+  }
+  const [de, en] = m.sent;
+  assert.match(de.html, /<h1[^>]*>Noch ein Klick – dann bist du dabei<\/h1>/);
+  assert.match(en.html, /<h1[^>]*>One click away from KlimaKarma<\/h1>/);
+  assert.match(de.html, /lang="de"/);
+  assert.match(en.html, /lang="en"/);
+  await db.close();
 });

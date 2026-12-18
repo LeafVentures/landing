@@ -46,9 +46,13 @@ export function NewsletterSignup() {
     >
       <div className="mx-auto flex max-w-xl flex-col items-center text-center">
         <h2 id={formId + "-title"} className="font-display text-3xl tracking-[-0.02em] text-fg">
-          KlimaKarma-Newsletter
+          {locale === "en" ? "Climate news. Once a week." : "Klima-News. Einmal pro Woche."}
         </h2>
-        <p className="mt-3 text-muted">Neuigkeiten und Updates von KlimaKarma per E-Mail — einmal pro Woche.</p>
+        <p className="mt-3 text-muted">
+          {locale === "en"
+            ? "The KlimaKarma newsletter: clear facts, no panic — straight to your inbox."
+            : "Der KlimaKarma-Newsletter: klare Fakten, keine Panik — direkt in dein Postfach."}
+        </p>
 
         {done ? (
           <div
