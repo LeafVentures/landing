@@ -89,8 +89,6 @@ export function Hero() {
 
           <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-5">
             {[
-              ["3 %", "zurück bei Partnern"],
-              ["1 Leaf", "= 1 Cent, nachvollziehbar"],
               ["4 Städte", "zum Start"],
             ].map(([k, v]) => (
               <div key={v}>

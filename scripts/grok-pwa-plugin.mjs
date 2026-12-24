@@ -105,6 +105,8 @@ function wrapHtmlResponses(middlewares, cwd) {
     const injector = createHeadInjector({
       host,
       cwd,
+      // Dev/preview: same path info as the deployed middleware (og:url, og:locale).
+      path: pathOnly,
     });
     let mode = null; // null = undecided, "inject" | "passthrough"
 

@@ -74,7 +74,7 @@ export function JoinForm({ cta = "Kostenlos starten" }: { cta?: string }) {
         Mit dem Eintragen willigst du ein, dass wir dir per E-Mail Bescheid geben, sobald KlimaKarma
         in deiner Stadt startet. Du bekommst zuerst eine Bestätigungs-Mail und wirst erst nach dem
         Klick auf den Link eingetragen. Du kannst dich jederzeit abmelden. Mehr dazu in der{" "}
-        <a href="/datenschutz" className="underline underline-offset-2 hover:text-fg">
+        <a href="/datenschutz/website" className="underline underline-offset-2 hover:text-fg">
           {NOTICE_LINK}
         </a>
         .

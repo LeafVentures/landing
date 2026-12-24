@@ -128,7 +128,7 @@ export function NewsletterSignup() {
                   will first receive a confirmation email and are only subscribed after clicking the
                   link. You can unsubscribe at any time via the unsubscribe link in every email. More
                   in the{" "}
-                  <a href="/datenschutz" className="underline underline-offset-2 hover:text-fg">
+                  <a href="/datenschutz/website" className="underline underline-offset-2 hover:text-fg">
                     privacy policy
                   </a>
                   .
@@ -139,7 +139,7 @@ export function NewsletterSignup() {
                   zu erhalten. Du bekommst zuerst eine Bestätigungs-Mail und bist erst nach dem Klick
                   auf den Link angemeldet. Du kannst dich jederzeit über den Abmeldelink in jeder Mail
                   abmelden. Mehr dazu in der{" "}
-                  <a href="/datenschutz" className="underline underline-offset-2 hover:text-fg">
+                  <a href="/datenschutz/website" className="underline underline-offset-2 hover:text-fg">
                     Datenschutzerklärung
                   </a>
                   .

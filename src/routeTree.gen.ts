@@ -13,7 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BestaetigenRouteImport } from './routes/bestaetigen'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as KontoLoeschenRouteImport } from './routes/konto-loeschen'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NutzungsbedingungenRouteImport } from './routes/nutzungsbedingungen'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as DatenschutzAppRouteImport } from './routes/datenschutz_.app'
+import { Route as DatenschutzWebsiteRouteImport } from './routes/datenschutz_.website'
+import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
+import { Route as EnTermsRouteImport } from './routes/en.terms'
 import { Route as NewsletterAbmeldenRouteImport } from './routes/newsletter.abmelden'
 import { Route as NewsletterBestaetigenRouteImport } from './routes/newsletter.bestaetigen'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -39,9 +47,49 @@ const ImpressumRoute = ImpressumRouteImport.update({
   path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KontoLoeschenRoute = KontoLoeschenRouteImport.update({
+  id: '/konto-loeschen',
+  path: '/konto-loeschen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NutzungsbedingungenRoute = NutzungsbedingungenRouteImport.update({
+  id: '/nutzungsbedingungen',
+  path: '/nutzungsbedingungen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatenschutzAppRoute = DatenschutzAppRouteImport.update({
+  id: '/datenschutz_/app',
+  path: '/datenschutz/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatenschutzWebsiteRoute = DatenschutzWebsiteRouteImport.update({
+  id: '/datenschutz_/website',
+  path: '/datenschutz/website',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPrivacyRoute = EnPrivacyRouteImport.update({
+  id: '/en/privacy',
+  path: '/en/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnTermsRoute = EnTermsRouteImport.update({
+  id: '/en/terms',
+  path: '/en/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsletterAbmeldenRoute = NewsletterAbmeldenRouteImport.update({
@@ -71,7 +119,15 @@ export interface FileRoutesByFullPath {
   '/bestaetigen': typeof BestaetigenRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/konto-loeschen': typeof KontoLoeschenRoute
   '/login': typeof LoginRoute
+  '/nutzungsbedingungen': typeof NutzungsbedingungenRoute
+  '/support': typeof SupportRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/datenschutz/app': typeof DatenschutzAppRoute
+  '/datenschutz/website': typeof DatenschutzWebsiteRoute
+  '/en/privacy': typeof EnPrivacyRoute
+  '/en/terms': typeof EnTermsRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -82,7 +138,15 @@ export interface FileRoutesByTo {
   '/bestaetigen': typeof BestaetigenRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/konto-loeschen': typeof KontoLoeschenRoute
   '/login': typeof LoginRoute
+  '/nutzungsbedingungen': typeof NutzungsbedingungenRoute
+  '/support': typeof SupportRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/datenschutz/app': typeof DatenschutzAppRoute
+  '/datenschutz/website': typeof DatenschutzWebsiteRoute
+  '/en/privacy': typeof EnPrivacyRoute
+  '/en/terms': typeof EnTermsRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -94,7 +158,15 @@ export interface FileRoutesById {
   '/bestaetigen': typeof BestaetigenRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/konto-loeschen': typeof KontoLoeschenRoute
   '/login': typeof LoginRoute
+  '/nutzungsbedingungen': typeof NutzungsbedingungenRoute
+  '/support': typeof SupportRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/datenschutz_/app': typeof DatenschutzAppRoute
+  '/datenschutz_/website': typeof DatenschutzWebsiteRoute
+  '/en/privacy': typeof EnPrivacyRoute
+  '/en/terms': typeof EnTermsRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -107,7 +179,15 @@ export interface FileRouteTypes {
     | '/bestaetigen'
     | '/datenschutz'
     | '/impressum'
+    | '/konto-loeschen'
     | '/login'
+    | '/nutzungsbedingungen'
+    | '/support'
+    | '/auth/callback'
+    | '/datenschutz/app'
+    | '/datenschutz/website'
+    | '/en/privacy'
+    | '/en/terms'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
@@ -118,7 +198,15 @@ export interface FileRouteTypes {
     | '/bestaetigen'
     | '/datenschutz'
     | '/impressum'
+    | '/konto-loeschen'
     | '/login'
+    | '/nutzungsbedingungen'
+    | '/support'
+    | '/auth/callback'
+    | '/datenschutz/app'
+    | '/datenschutz/website'
+    | '/en/privacy'
+    | '/en/terms'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
@@ -129,7 +217,15 @@ export interface FileRouteTypes {
     | '/bestaetigen'
     | '/datenschutz'
     | '/impressum'
+    | '/konto-loeschen'
     | '/login'
+    | '/nutzungsbedingungen'
+    | '/support'
+    | '/auth/callback'
+    | '/datenschutz_/app'
+    | '/datenschutz_/website'
+    | '/en/privacy'
+    | '/en/terms'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
@@ -141,7 +237,15 @@ export interface RootRouteChildren {
   BestaetigenRoute: typeof BestaetigenRoute
   DatenschutzRoute: typeof DatenschutzRoute
   ImpressumRoute: typeof ImpressumRoute
+  KontoLoeschenRoute: typeof KontoLoeschenRoute
   LoginRoute: typeof LoginRoute
+  NutzungsbedingungenRoute: typeof NutzungsbedingungenRoute
+  SupportRoute: typeof SupportRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  DatenschutzAppRoute: typeof DatenschutzAppRoute
+  DatenschutzWebsiteRoute: typeof DatenschutzWebsiteRoute
+  EnPrivacyRoute: typeof EnPrivacyRoute
+  EnTermsRoute: typeof EnTermsRoute
   NewsletterAbmeldenRoute: typeof NewsletterAbmeldenRoute
   NewsletterBestaetigenRoute: typeof NewsletterBestaetigenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -178,11 +282,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/konto-loeschen': {
+      id: '/konto-loeschen'
+      path: '/konto-loeschen'
+      fullPath: '/konto-loeschen'
+      preLoaderRoute: typeof KontoLoeschenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nutzungsbedingungen': {
+      id: '/nutzungsbedingungen'
+      path: '/nutzungsbedingungen'
+      fullPath: '/nutzungsbedingungen'
+      preLoaderRoute: typeof NutzungsbedingungenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datenschutz_/app': {
+      id: '/datenschutz_/app'
+      path: '/datenschutz/app'
+      fullPath: '/datenschutz/app'
+      preLoaderRoute: typeof DatenschutzAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datenschutz_/website': {
+      id: '/datenschutz_/website'
+      path: '/datenschutz/website'
+      fullPath: '/datenschutz/website'
+      preLoaderRoute: typeof DatenschutzWebsiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/privacy': {
+      id: '/en/privacy'
+      path: '/en/privacy'
+      fullPath: '/en/privacy'
+      preLoaderRoute: typeof EnPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/terms': {
+      id: '/en/terms'
+      path: '/en/terms'
+      fullPath: '/en/terms'
+      preLoaderRoute: typeof EnTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/newsletter/abmelden': {
@@ -221,7 +381,15 @@ const rootRouteChildren: RootRouteChildren = {
   BestaetigenRoute: BestaetigenRoute,
   DatenschutzRoute: DatenschutzRoute,
   ImpressumRoute: ImpressumRoute,
+  KontoLoeschenRoute: KontoLoeschenRoute,
   LoginRoute: LoginRoute,
+  NutzungsbedingungenRoute: NutzungsbedingungenRoute,
+  SupportRoute: SupportRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
+  DatenschutzAppRoute: DatenschutzAppRoute,
+  DatenschutzWebsiteRoute: DatenschutzWebsiteRoute,
+  EnPrivacyRoute: EnPrivacyRoute,
+  EnTermsRoute: EnTermsRoute,
   NewsletterAbmeldenRoute: NewsletterAbmeldenRoute,
   NewsletterBestaetigenRoute: NewsletterBestaetigenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

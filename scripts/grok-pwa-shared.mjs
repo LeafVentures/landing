@@ -23,6 +23,8 @@ const SHARE_META_KEYS = new Set([
   "twitter:title",
   "twitter:image",
   "twitter:description",
+  "og:locale",
+  "og:image:alt",
   "x:game:image",
   "x:game:image:width",
   "x:game:image:height",
@@ -339,12 +341,43 @@ function applyCustomCardFromFs(site, cwd) {
   return { ...site, card: "custom", image: disk };
 }
 
+/**
+ * og:locale per route: `site.locale` is the default (de_DE). `site.localeByPrefix`
+ * maps a path prefix to a locale, e.g. { "/en": "en_GB" }. A prefix matches the
+ * path itself and its sub-paths only ("/en" matches "/en" and "/en/privacy", not
+ * "/english"). The longest matching prefix wins. Without a path the default applies.
+ */
+export function resolveOgLocale(site = {}, path = "") {
+  const fallback = String(site?.locale ?? "").trim();
+  const map = site?.localeByPrefix;
+  if (!map || typeof map !== "object" || Array.isArray(map)) return fallback;
+  let p = String(path || "/").split("?")[0].split("#")[0] || "/";
+  if (!p.startsWith("/")) p = "/" + p;
+  if (p.length > 1) p = p.replace(/\/+$/, "");
+  let best = "";
+  let bestLen = -1;
+  for (const [rawPrefix, value] of Object.entries(map)) {
+    let prefix = String(rawPrefix ?? "").trim();
+    const locale = String(value ?? "").trim();
+    if (!prefix || !locale) continue;
+    if (!prefix.startsWith("/")) prefix = "/" + prefix;
+    if (prefix.length > 1) prefix = prefix.replace(/\/+$/, "");
+    const hit = prefix === "/" || p === prefix || p.startsWith(prefix + "/");
+    if (hit && prefix.length > bestLen) {
+      best = locale;
+      bestLen = prefix.length;
+    }
+  }
+  return best || fallback;
+}
+
 export function grokOgHeadTags({
   host = "",
   appName = DEFAULT_APP_NAME,
   site = {},
   documentTitle = "",
   cwd = process.cwd(),
+  path = "",
 } = {}) {
   const title = resolveOgTitle(site, appName, host, documentTitle);
   const publicHost = resolvePublicHost(host);
@@ -356,8 +389,33 @@ export function grokOgHeadTags({
   if (description) {
     tags.push(`<meta property="og:description" content="${escapeHtml(description)}">`);
   }
-  if (String(site.type ?? "").toLowerCase() === "x:game") {
+  if (description && site.twitterDescription === true) {
+    tags.push(`<meta name="twitter:description" content="${escapeHtml(description)}">`);
+  }
+  const twitterTitle = String(site.twitterTitle ?? "").trim();
+  if (twitterTitle) {
+    tags.push(`<meta name="twitter:title" content="${escapeHtml(twitterTitle)}">`);
+  }
+  const siteName = String(site.siteName ?? "").trim();
+  if (siteName) {
+    tags.push(`<meta property="og:site_name" content="${escapeHtml(siteName)}">`);
+  }
+  const locale = resolveOgLocale(site, path);
+  if (locale) {
+    tags.push(`<meta property="og:locale" content="${escapeHtml(locale)}">`);
+  }
+  const siteType = String(site.type ?? "").toLowerCase();
+  const isGame = siteType === "x:game";
+  if (isGame) {
     tags.push(`<meta property="og:type" content="x:game">`);
+  } else if (siteType === "website") {
+    tags.push(`<meta property="og:type" content="website">`);
+  }
+  const origin = String(site.canonicalOrigin ?? "").trim().replace(/\/+$/, "");
+  if (!isGame && origin && resolvePublicHost(host)) {
+    const p = String(path || "/").split("?")[0].split("#")[0] || "/";
+    const url = origin + (p.startsWith("/") ? p : "/" + p);
+    tags.push(`<meta property="og:url" content="${escapeHtml(url)}">`);
   }
   if (publicHost) {
     const asset = resolveOgCardAsset(site, cwd);
@@ -370,6 +428,13 @@ export function grokOgHeadTags({
     tags.push(`<meta property="og:image" content="${escapeHtml(image)}">`);
     tags.push(`<meta property="og:image:width" content="1200">`);
     tags.push(`<meta property="og:image:height" content="630">`);
+    const imageAlt = String(site.imageAlt ?? "").trim();
+    if (custom && imageAlt) {
+      tags.push(`<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">`);
+    }
+    if (site.twitterImage === true) {
+      tags.push(`<meta name="twitter:image" content="${escapeHtml(image)}">`);
+    }
     const banner = String(site.banner ?? "").trim();
     if (banner) {
       const bannerUrl = `https://${publicHost}${banner.startsWith("/") ? banner : `/${banner}`}`;
@@ -458,7 +523,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
 
   next = insertAfterHeadOpen(
     next,
-    grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
+    grokOgHeadTags({ host, appName, site, documentTitle, cwd, path: ctx.path ?? "" }).join(""),
   );
 
   if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
@@ -512,6 +577,7 @@ export function createHeadInjector(ctx = {}) {
       host: normalized.host,
       cwd: normalized.cwd,
       site: normalized.site,
+      path: ctx.path ?? "",
     });
 
   return {

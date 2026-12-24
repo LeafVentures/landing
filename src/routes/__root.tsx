@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { Toaster } from "sonner";
@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "KlimaKarma — verifizierte Eco-Aktionen, echte lokale Rabatte, sichtbarer CO₂-Impact.",
+          "KlimaKarma — verifizierte Eco-Aktionen, echte lokale Rabatte.",
       },
       { name: "theme-color", content: "#080b0a" },
     ],
@@ -30,8 +30,11 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
+  // Englische Seiten (/en/...) bekommen lang="en", alle anderen bleiben lang="de".
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const lang = pathname === "/en" || pathname.startsWith("/en/") ? "en" : "de";
   return (
-    <html lang="de" className="antialiased" suppressHydrationWarning>
+    <html lang={lang} className="antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

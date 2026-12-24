@@ -31,9 +31,20 @@ export type OgSite = {
   image?: string;
   banner?: string;
   color?: string;
+  siteName?: string;
+  locale?: string;
+  /** Path prefix -> og:locale, e.g. { "/en": "en_GB" }. */
+  localeByPrefix?: Record<string, string>;
+  canonicalOrigin?: string;
+  twitterTitle?: string;
+  twitterDescription?: boolean;
+  twitterImage?: boolean;
+  imageAlt?: string;
 };
 
 export type GrokHeadContext = {
+  /** Request pathname, used for og:url. */
+  path?: string;
   appName?: string;
   projectId?: string;
   creator?: string;
@@ -57,12 +68,15 @@ export declare function resolveOgTitle(
   documentTitle?: string,
 ): string;
 export declare function siteHasCustomCard(site?: OgSite): boolean;
+export declare function resolveOgLocale(site?: OgSite, path?: string): string;
 export declare function grokOgHeadTags(ctx?: {
   host?: string;
   appName?: string;
   site?: OgSite;
   documentTitle?: string;
   cwd?: string;
+  /** Request pathname, used for og:url and og:locale. */
+  path?: string;
 }): string[];
 export declare function stripShareMetaTags(html: string): string;
 export declare function normalizeHeadContext(ctx?: GrokHeadContext): {

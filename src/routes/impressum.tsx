@@ -36,8 +36,6 @@ function Impressum() {
       <h2>Kontakt</h2>
       <p>
         E-Mail: <a href="mailto:team@klimakarma.app">team@klimakarma.app</a>
-        <br />
-        Telefon: <a href="tel:+4917642683196">017642683196</a>
       </p>
 
       <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>

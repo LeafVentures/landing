@@ -146,7 +146,7 @@ export function PageSections() {
           </div>
           <nav className="flex flex-wrap gap-5 text-xs">
             <a href="/impressum" className="transition-colors hover:text-fg">Impressum</a>
-            <a href="/datenschutz" className="transition-colors hover:text-fg">Datenschutz</a>
+            <a href="/datenschutz/website" className="transition-colors hover:text-fg">Datenschutz</a>
             <a href="mailto:team@klimakarma.app" className="transition-colors hover:text-fg">Kontakt</a>
           </nav>
         </div>

@@ -213,7 +213,7 @@ test("Bestaetigungs-Mail: absolute https-Links, echte Zeilenumbrueche, vollstaen
     assert.ok(mail.html.includes('src="https://klimakarma.app/email/logo.png"'));
     assert.match(mail.html, /<a href="https:\/\/klimakarma\.app\/newsletter\/bestaetigen\?t=[^"]+" target="_blank" rel="noopener noreferrer" style="display:inline-block/);
     assert.match(mail.html, /<a href="https:\/\/klimakarma\.app\/newsletter\/bestaetigen\?t=[^"]+"[^>]*>https:\/\/klimakarma\.app\/newsletter\/bestaetigen/);
-    assert.ok(mail.html.includes('href="https://klimakarma.app/datenschutz"'));
+    assert.ok(mail.html.includes('href="https://klimakarma.app/datenschutz/website"'));
     assert.ok(mail.html.includes('href="https://klimakarma.app/impressum"'));
     assert.match(mail.html, /href="https:\/\/klimakarma\.app\/newsletter\/abmelden\?t=/);
     assert.ok(!mail.html.includes("\\n"));

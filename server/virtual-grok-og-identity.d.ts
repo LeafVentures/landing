@@ -8,6 +8,14 @@ declare module "virtual:grok-og-identity" {
       image?: string;
       banner?: string;
       color?: string;
+      siteName?: string;
+      locale?: string;
+      localeByPrefix?: Record<string, string>;
+      canonicalOrigin?: string;
+      twitterTitle?: string;
+      twitterDescription?: boolean;
+      twitterImage?: boolean;
+      imageAlt?: string;
     };
   };
 }

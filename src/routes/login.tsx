@@ -3,7 +3,11 @@ import { GROK_PROVIDERS, authEnabled, signIn } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import { KKMark } from "@/components/landing/KKMark";
 
-export const Route = createFileRoute("/login")({ component: Login });
+export const Route = createFileRoute("/login")({
+  // Altlast ohne eigenen Inhalt: nicht indexieren (SEO-Paket 07 §4.5).
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
+  component: Login,
+});
 
 function Login() {
   return (

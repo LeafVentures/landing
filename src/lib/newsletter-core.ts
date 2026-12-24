@@ -146,7 +146,7 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
     "",
     "--",
     "KlimaKarma · " + origin.replace(/^https?:\/\//, ""),
-    t.privacy + ": " + origin + "/datenschutz · " + t.imprint + ": " + origin + "/impressum",
+    t.privacy + ": " + origin + "/datenschutz/website · " + t.imprint + ": " + origin + "/impressum",
     t.unsub + ": " + unsubUrl,
   ].join("\n");
 
@@ -205,7 +205,7 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
     '<td bgcolor="' + NL_C.card + '" align="center" style="background-color:' + NL_C.card + ";border-radius:0 0 16px 16px;border:1px solid " + NL_C.line +
     ";border-top:1px solid " + NL_C.line + ";padding:18px 32px;font-family:" + NL_FONT + ";font-size:12px;line-height:18px;color:" + NL_C.muted + ';">\n' +
     'KlimaKarma &middot; <a href="' + esc(origin) + '/" style="color:' + NL_C.muted + ';text-decoration:none;">klimakarma.app</a>' +
-    " &middot; " + footLink(origin + "/datenschutz", t.privacy) +
+    " &middot; " + footLink(origin + "/datenschutz/website", t.privacy) +
     " &middot; " + footLink(origin + "/impressum", t.imprint) +
     " &middot; " + footLink(unsubUrl, t.unsub) +
     "\n</td>\n</tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td>\n</tr>\n</table>\n</body>\n</html>";

@@ -1,9 +1,37 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
-/** Rahmen für Textseiten (Bestätigung, Impressum, Datenschutz, Newsletter). */
-export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
+type FooterLink = { href: string; label: string; hrefLang?: string };
+
+const FOOTER: Record<"de" | "en", FooterLink[]> = {
+  de: [
+    { href: "/", label: "Zurück zur Startseite" },
+    { href: "/impressum", label: "Impressum" },
+    { href: "/datenschutz", label: "Datenschutz" },
+    { href: "/nutzungsbedingungen", label: "Nutzungsbedingungen" },
+    { href: "mailto:team@klimakarma.app", label: "Kontakt" },
+  ],
+  en: [
+    { href: "/", label: "Back to home" },
+    { href: "/impressum", label: "Legal notice (German)", hrefLang: "de" },
+    { href: "/en/privacy", label: "Privacy" },
+    { href: "/en/terms", label: "Terms of Use" },
+    { href: "mailto:team@klimakarma.app", label: "Contact" },
+  ],
+};
+
+/** Rahmen für Textseiten (Bestätigung, Impressum, Datenschutz, Newsletter, Store-Pflichtseiten). */
+export function LegalLayout({
+  title,
+  children,
+  locale = "de",
+}: {
+  title: string;
+  children: ReactNode;
+  locale?: "de" | "en";
+}) {
+  const links = FOOTER[locale];
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
+    <div lang={locale} className="flex min-h-screen flex-col bg-bg text-fg">
       <main className="flex-1 px-5 py-12 md:px-10">
         <div className="mx-auto max-w-2xl">
           <a href="/" className="font-display text-xl tracking-tight text-fg">
@@ -14,21 +42,14 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
             {children}
           </div>
           <p className="mt-12 text-xs text-subtle">
-            <a href="/" className="hover:text-fg">
-              Zurück zur Startseite
-            </a>
-            {" · "}
-            <a href="/impressum" className="hover:text-fg">
-              Impressum
-            </a>
-            {" · "}
-            <a href="/datenschutz" className="hover:text-fg">
-              Datenschutz
-            </a>
-            {" · "}
-            <a href="mailto:team@klimakarma.app" className="hover:text-fg">
-              Kontakt
-            </a>
+            {links.map((l, i) => (
+              <Fragment key={l.href}>
+                {i > 0 ? " · " : null}
+                <a href={l.href} hrefLang={l.hrefLang} className="hover:text-fg">
+                  {l.label}
+                </a>
+              </Fragment>
+            ))}
           </p>
         </div>
       </main>
