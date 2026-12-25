@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/gabarito";
 
 @theme {
   --color-grund: #f6fbf7;
@@ -6,9 +7,13 @@
   --color-text: #10231a;
   --color-text-leise: #47594f;
   --color-linie: #d5e5da;
+  /* Rand von Eingabefeldern: 3:1 gegen den Grund. */
+  --color-rand: #6f8478;
+  --color-fehler: #b3261e;
   /* Kräftiges Grün aus dem Doppel-K: `gruen` trägt weiße Schrift, `gruen-hell` nur als Akzent. */
   --color-gruen: #0a7f45;
   --color-gruen-hell: #00e676;
+  --font-display: "Gabarito Variable", ui-sans-serif, sans-serif;
 }
 
 @layer base {
@@ -16,8 +21,37 @@
     @apply bg-grund text-text antialiased;
   }
 
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-balance;
+    line-height: 1.1;
+  }
+
+  ::selection {
+    background: var(--color-gruen);
+    color: white;
+  }
+
+  input {
+    caret-color: var(--color-gruen);
+  }
+
   :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stempel {
+    animation: stempeln 0.5s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes stempeln {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(14deg);
   }
 }

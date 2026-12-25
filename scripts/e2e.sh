@@ -18,9 +18,10 @@ dienste up -d --wait
 DATABASE_URL="postgresql://postgres:postgres@habit:$(port db 5432)/postgres"
 SMTP_URL="smtp://habit:$(port postfach 1025)"
 POSTFACH_URL="http://habit:$(port postfach 8025)"
-E2E_PORT=$(node -e 'const s=require("net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})')
-SITE_URL="http://habit:$E2E_PORT"
-export DATABASE_URL SMTP_URL POSTFACH_URL E2E_PORT SITE_URL
+freier_port() { node -e 'const s=require("net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})'; }
+SITE_URL="http://habit:$(freier_port)"
+OHNE_MAIL_URL="http://habit:$(freier_port)"
+export DATABASE_URL SMTP_URL POSTFACH_URL SITE_URL OHNE_MAIL_URL
 
 npx prisma migrate deploy
 npx playwright test "$@"
