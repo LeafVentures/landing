@@ -1,5 +1,5 @@
 // Ersetzt das interne Wiki in Tests und Dev. Prüft jede Anfrage streng nach dem API-Vertrag: Anfragen aus KLI-19,
-// Warteliste aus KLI-22. Adressen unter `/empfangen` gibt es nur hier: Damit sehen und stellen Tests, was angekommen ist.
+// Warteliste und Newsletter aus KLI-22. Adressen unter `/empfangen` gibt es nur hier: Damit sehen und stellen Tests, was angekommen ist.
 import { createServer } from "node:http";
 
 const TOKEN = process.env.WEBSEITE_API_TOKEN;
@@ -43,27 +43,31 @@ function nimmAnfrageAn(anfrage) {
   return [201, {}];
 }
 
-/** Einträge der Warteliste je E-Mail-Adresse. */
-const warteliste = new Map();
-const mitLink = (linkHash) => [...warteliste.values()].find((eintrag) => eintrag.linkHash === linkHash);
+/** Einträge je Liste und E-Mail-Adresse. Wer in der einen steht, steht nicht in der anderen. */
+const listen = { warteliste: new Map(), newsletter: new Map() };
+/** Hash des Abmeldelinks → E-Mail-Adresse. Jede E-Mail trägt einen eigenen, alle bleiben gültig. */
+const abmeldelinks = new Map();
+const mitLink = (liste, linkHash) => [...liste.values()].find((eintrag) => eintrag.linkHash === linkHash);
 const gilt = (eintrag) => Date.parse(eintrag?.linkLaeuftAb) > Date.now();
 
+const istHash = (wert) => HASH.test(wert);
 const anmeldung = {
   id: (wert) => UUID.test(wert),
   email: (wert) => istText(wert, 254) && EMAIL.test(wert),
   einwilligung: (wert) => verstoesse(wert, { version: (v) => istText(v, 100), text: (t) => istText(t, 5000) }).length === 0,
-  linkHash: (wert) => HASH.test(wert),
+  linkHash: istHash,
   linkLaeuftAb: (wert) => ZEITPUNKT.test(wert) && Date.parse(wert) > Date.now(),
-  plz: (wert) => /^\d{5}$/.test(wert),
 };
+const fuerWarteliste = { ...anmeldung, plz: (wert) => /^\d{5}$/.test(wert) };
+const fuerNewsletter = { ...anmeldung, sprache: (wert) => ["de", "en"].includes(wert), abmeldeLinkHash: istHash };
 
-function trageEin({ id, email, ...angaben }) {
+const trageEin = (liste) => ({ id, email, abmeldeLinkHash, ...angaben }) => {
   const adresse = email.toLowerCase();
-  const vorher = warteliste.get(adresse);
+  const vorher = liste.get(adresse);
   const mail = vorher?.status === "bestaetigt" ? "schon_dabei" : "bestaetigen";
   if (vorher?.versandId === id) return { mail };
   if (vorher && Date.now() - vorher.letzteMailAm < MAIL_ABSTAND) return { mail: "keine" };
-  warteliste.set(adresse, {
+  liste.set(adresse, {
     email: adresse,
     status: "offen",
     ...vorher,
@@ -72,27 +76,37 @@ function trageEin({ id, email, ...angaben }) {
     letzteMailAm: Date.now(),
     vorher,
   });
+  if (abmeldeLinkHash) abmeldelinks.set(abmeldeLinkHash, adresse);
   return { mail };
-}
+};
 
-function nimmZurueck({ id }) {
-  const eintrag = [...warteliste.values()].find(({ versandId }) => versandId === id);
-  if (eintrag?.vorher) warteliste.set(eintrag.email, eintrag.vorher);
-  else if (eintrag) warteliste.delete(eintrag.email);
+const nimmZurueck = (liste) => ({ id }) => {
+  const eintrag = [...liste.values()].find(({ versandId }) => versandId === id);
+  if (eintrag?.vorher) liste.set(eintrag.email, eintrag.vorher);
+  else if (eintrag) liste.delete(eintrag.email);
   return { ok: true };
-}
+};
 
-function bestaetige({ linkHash }) {
-  const eintrag = mitLink(linkHash);
+const bestaetige = (liste) => ({ linkHash }) => {
+  const eintrag = mitLink(liste, linkHash);
   if (eintrag?.gestoert) return undefined;
-  if (eintrag?.status !== "bestaetigt" && gilt(eintrag)) eintrag.status = "bestaetigt";
+  if (eintrag?.status !== "bestaetigt" && gilt(eintrag)) Object.assign(eintrag, { status: "bestaetigt", versandId: undefined });
   return { stand: eintrag?.status === "bestaetigt" ? "bestaetigt" : "ungueltig" };
-}
+};
 
-function linkstand({ linkHash }) {
-  const eintrag = mitLink(linkHash);
+const linkstand = (liste) => ({ linkHash }) => {
+  const eintrag = mitLink(liste, linkHash);
   if (eintrag?.status === "bestaetigt") return { stand: "bestaetigt" };
   return { stand: gilt(eintrag) ? "offen" : "ungueltig" };
+};
+
+/** Danach gilt auch ein offener Bestätigungslink nicht mehr. */
+function meldeAb({ linkHash }) {
+  const eintrag = listen.newsletter.get(abmeldelinks.get(linkHash));
+  if (eintrag?.gestoert) return undefined;
+  if (!eintrag) return { stand: "ungueltig" };
+  Object.assign(eintrag, { status: "abgemeldet", linkHash: undefined, linkLaeuftAb: undefined, versandId: undefined });
+  return { stand: "abgemeldet" };
 }
 
 const nachVertrag = (regeln, freiwillig, arbeit) => (angaben) => {
@@ -101,24 +115,30 @@ const nachVertrag = (regeln, freiwillig, arbeit) => (angaben) => {
   const antwort = arbeit(angaben);
   return antwort ? [200, antwort] : [500, {}];
 };
-const nurLink = { linkHash: anmeldung.linkHash };
+const nurLink = { linkHash: istHash };
+
+const fuerListe = (name, regeln, freiwillig) => ({
+  [name]: nachVertrag(regeln, freiwillig, trageEin(listen[name])),
+  [`${name}/link`]: nachVertrag(nurLink, [], linkstand(listen[name])),
+  [`${name}/bestaetigen`]: nachVertrag(nurLink, [], bestaetige(listen[name])),
+  [`${name}/versand-gescheitert`]: nachVertrag({ id: anmeldung.id }, [], nimmZurueck(listen[name])),
+});
 
 const api = {
   anfragen: nimmAnfrageAn,
-  warteliste: nachVertrag(anmeldung, ["plz"], trageEin),
-  "warteliste/link": nachVertrag(nurLink, [], linkstand),
-  "warteliste/bestaetigen": nachVertrag(nurLink, [], bestaetige),
-  "warteliste/versand-gescheitert": nachVertrag({ id: anmeldung.id }, [], nimmZurueck),
+  ...fuerListe("warteliste", fuerWarteliste, ["plz"]),
+  ...fuerListe("newsletter", fuerNewsletter, []),
+  "newsletter/abmelden": nachVertrag(nurLink, [], meldeAb),
 };
 
-/** Adressen, deren nächste Anmeldung ankommt, aber ohne Antwort bleibt. */
+/** `{liste} {adresse}`, deren nächste Anmeldung ankommt, aber ohne Antwort bleibt. */
 const ohneAntwort = new Set();
 
 /** Nur für Tests: lesen, einen Eintrag ändern oder anlegen (PATCH), die nächste Antwort verschlucken (DELETE). */
-function fuerTests(methode, liste, email, angaben) {
-  if (methode === "PATCH") warteliste.set(email, { email, status: "offen", letzteMailAm: 0, ...warteliste.get(email), ...angaben });
-  if (methode === "DELETE") ohneAntwort.add(email);
-  const eintraege = liste === "warteliste" ? warteliste : anfragen;
+function fuerTests(methode, name, email, angaben) {
+  const eintraege = listen[name] ?? anfragen;
+  if (methode === "PATCH") eintraege.set(email, { email, status: "offen", letzteMailAm: 0, ...eintraege.get(email), ...angaben });
+  if (methode === "DELETE") ohneAntwort.add(`${name} ${email}`);
   return [200, [...eintraege.values()].filter((eintrag) => eintrag.email === email)];
 }
 
@@ -135,7 +155,7 @@ async function lies(request) {
 createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, "http://test-wiki");
   const angaben = await lies(request);
-  const [, bereich, liste] = pathname.match(/^\/(empfangen)(?:\/(warteliste))?$/) ?? [];
+  const [, bereich, liste] = pathname.match(/^\/(empfangen)(?:\/(warteliste|newsletter))?$/) ?? [];
   const pfad = pathname.replace("/api/webseite/", "");
 
   let antwort = [404, {}];
@@ -143,7 +163,7 @@ createServer(async (request, response) => {
   else if (request.method === "POST" && Object.hasOwn(api, pfad)) {
     antwort =
       request.headers.authorization === `Bearer ${TOKEN}` ? api[pfad](angaben) : [401, { fehler: "Token falsch oder fehlt" }];
-    if (pfad === "warteliste" && ohneAntwort.delete(angaben?.email)) return request.socket.destroy();
+    if (ohneAntwort.delete(`${pfad} ${angaben?.email}`)) return request.socket.destroy();
   }
   response.writeHead(antwort[0], { "content-type": "application/json" }).end(JSON.stringify(antwort[1]));
 }).listen(8080);

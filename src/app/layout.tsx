@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { NewsletterFormular } from "@/features/newsletter";
 import { Fuss, Kopf } from "@/shared/gestaltung";
 import { marke, seitenAdresse } from "@/shared/marke";
 import "./globals.css";
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="inhalt" className="flex-1">
           {children}
         </main>
-        <Fuss />
+        <Fuss>
+          <NewsletterFormular />
+        </Fuss>
       </body>
     </html>
   );

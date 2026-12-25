@@ -19,7 +19,7 @@ const ungueltig = (page: Page) => page.getByRole("heading", { name: "Dieser Link
 
 async function trageEin(page: Page, email: string, plz = "", basis = "") {
   await page.goto(`${basis}/nutzer`);
-  await page.getByLabel("E-Mail").fill(email);
+  await page.getByLabel("E-Mail", { exact: true }).fill(email);
   await page.getByLabel("Postleitzahl").fill(plz);
   await page.getByRole("button", { name: "Auf die Warteliste" }).click();
 }
@@ -36,7 +36,7 @@ test("Von der Startseite auf die Warteliste: eintragen, Link aus der Mail öffne
   await page.getByRole("region", { name: "Wer bist du?" }).getByRole("link", { name: /Nutzer/ }).click();
   await expect(page).toHaveURL(/\/nutzer$/);
   const hinweis = await page.getByTestId("einwilligung").innerText();
-  await page.getByLabel("E-Mail").fill(` ${email.toUpperCase()} `);
+  await page.getByLabel("E-Mail", { exact: true }).fill(` ${email.toUpperCase()} `);
   await page.getByLabel("Postleitzahl").fill("40476");
   await page.getByRole("button", { name: "Auf die Warteliste" }).click();
   await expect(postfachHinweis(page)).toBeFocused();
@@ -60,6 +60,20 @@ test("Von der Startseite auf die Warteliste: eintragen, Link aus der Mail öffne
 
   await page.goto(link);
   await expect(erfolg(page)).toBeVisible();
+});
+
+test.describe("Ohne JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("Eintragen und bestätigen gehen auch ohne JavaScript", async ({ page, request }) => {
+    const email = neueAdresse();
+    await trageEin(page, email);
+    await expect(postfachHinweis(page)).toBeVisible();
+    await page.goto(await linkAus(request, email));
+    await page.getByRole("button", { name: "Anmeldung bestätigen" }).click();
+    await expect(erfolg(page)).toBeVisible();
+    expect((await aufDerWarteliste(request, email))[0].status).toBe("bestaetigt");
+  });
 });
 
 test("Ein abgelaufener Link bestätigt nichts und führt zurück zum Formular", async ({ page, request }) => {
@@ -143,9 +157,9 @@ test("Ein alter Eintrag ohne Double-Opt-in bleibt markiert, bis die Person best�
 
 test("Falsche Eingaben zeigen den Fehler am Feld und bleiben stehen", async ({ page }) => {
   await trageEin(page, "kim@muster", "4047");
-  await expect(page.getByLabel("E-Mail")).toHaveAccessibleDescription(/vollständige E-Mail-Adresse/);
-  await expect(page.getByLabel("E-Mail")).toBeFocused();
-  await expect(page.getByLabel("E-Mail")).toHaveValue("kim@muster");
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveAccessibleDescription(/vollständige E-Mail-Adresse/);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toBeFocused();
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue("kim@muster");
   await expect(page.getByLabel("Postleitzahl")).toHaveAccessibleDescription(/fünf Ziffern/);
   await expect(page.getByLabel("Postleitzahl")).toHaveValue("4047");
 });
@@ -154,7 +168,7 @@ test("Fällt der E-Mail-Versand aus, sagt die Seite es und der Eintrag ist wiede
   const email = neueAdresse();
   await trageEin(page, email, "", process.env.OHNE_MAIL_URL);
   await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
-  await expect(page.getByLabel("E-Mail")).toHaveValue(email);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(email);
   expect(await aufDerWarteliste(request, email)).toEqual([]);
 
   // Ein neuer Versuch geht sofort, ohne die Wartezeit zwischen zwei E-Mails.
@@ -167,7 +181,7 @@ test("Ist das Wiki nicht erreichbar, sagt die Seite es und verschickt keine E-Ma
   const email = neueAdresse();
   await trageEin(page, email, "40476", process.env.OHNE_WIKI_URL);
   await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
-  await expect(page.getByLabel("E-Mail")).toHaveValue(email);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(email);
   await expect(page.getByLabel("Postleitzahl")).toHaveValue("40476");
   expect(await anzahlMailsAn(request, email)).toBe(0);
 
@@ -204,8 +218,8 @@ test("Scheitert das Bestätigen im Wiki, sagt die Seite es und der Knopf bleibt"
 test("Eine Adresse, die das Wiki ablehnt, zeigt den Fehler am Feld", async ({ page, request }) => {
   const email = `jürgen-${neueAdresse()}`;
   await trageEin(page, email);
-  await expect(page.getByLabel("E-Mail")).toHaveAccessibleDescription(/E-Mail-Adresse/);
-  await expect(page.getByLabel("E-Mail")).toHaveValue(email);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveAccessibleDescription(/E-Mail-Adresse/);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(email);
   expect(await aufDerWarteliste(request, email)).toEqual([]);
 });
 
@@ -224,8 +238,8 @@ test("Fällt der Versand bei einer zweiten Anmeldung aus, gilt der erste Link we
 test("Das versteckte Feld hält Spam von der Warteliste ab", async ({ page, request }) => {
   const email = neueAdresse();
   await page.goto("/nutzer");
-  await page.getByLabel("E-Mail").fill(email);
-  await page.locator("[name=zusatz]").evaluate((feld: HTMLInputElement) => (feld.value = "Spam"));
+  await page.getByLabel("E-Mail", { exact: true }).fill(email);
+  await page.getByRole("main").locator("[name=zusatz]").evaluate((feld: HTMLInputElement) => (feld.value = "Spam"));
   await page.getByRole("button", { name: "Auf die Warteliste" }).click();
   await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
   expect(await aufDerWarteliste(request, email)).toEqual([]);

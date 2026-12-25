@@ -49,8 +49,6 @@ for (const adresse of ["/", ...seiten.map((seite) => seite.adresse), "/gibt-es-n
 }
 
 test("Interne Links in den Rechtstexten führen auf bestehende Seiten", async ({ page, request }) => {
-  // Diese Adresse baut KLI-13.
-  const spaeter = ["/newsletter/abmelden"];
   const ziele = new Set<string>();
   for (const { adresse } of seiten) {
     await page.goto(adresse);
@@ -58,9 +56,7 @@ test("Interne Links in den Rechtstexten führen auf bestehende Seiten", async ({
   }
 
   expect(ziele.size).toBeGreaterThan(0);
-  for (const ziel of ziele) {
-    if (!spaeter.includes(ziel)) expect((await request.get(ziel)).status(), ziel).toBe(200);
-  }
+  for (const ziel of ziele) expect((await request.get(ziel)).status(), ziel).toBe(200);
 });
 
 test("Die App-Link-Dateien nennen die App und kommen als JSON", async ({ request }) => {
