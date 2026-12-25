@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-grund: #f6fbf7;
+  --color-flaeche: #ffffff;
+  --color-text: #10231a;
+  --color-text-leise: #47594f;
+  --color-linie: #d5e5da;
+  /* Kräftiges Grün aus dem Doppel-K: `gruen` trägt weiße Schrift, `gruen-hell` nur als Akzent. */
+  --color-gruen: #0a7f45;
+  --color-gruen-hell: #00e676;
+}
+
+@layer base {
+  body {
+    @apply bg-grund text-text antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}

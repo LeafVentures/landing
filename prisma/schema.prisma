@@ -1,0 +1,10 @@
+// Datenmodell der Webseite. Modelle kommen mit den Formularen, je Änderung eine Migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/shared/datenbank/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

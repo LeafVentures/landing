@@ -1,0 +1,23 @@
+# Datenbank und Postfach für Dev (`npm run dienste`) und Tests (`scripts/e2e.sh`).
+# HABIT_IP setzen die Skripte: die Dienste lauschen nur dort, nicht auf allen Schnittstellen.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["${HABIT_IP:?Start nur über npm run dienste}:${DB_PORT:-5440}:5432"]
+    healthcheck:
+      # Über TCP: der Hilfsserver der Erstinitialisierung lauscht nur am Socket und zählt nicht als bereit.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 60
+
+  postfach:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "${HABIT_IP}:${SMTP_PORT:-1040}:1025"
+      - "${HABIT_IP}:${POSTFACH_PORT:-8040}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      retries: 60

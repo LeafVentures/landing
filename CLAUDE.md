@@ -15,6 +15,14 @@ Dateien: `/home/habit/projects/klimakarma/daten/` — bleiben auf diesem Rechner
 | Text fuer Menschen (Konzept, Notizen) | Linear-Document |
 | Dateien von aussen (Kunde, Exporte, PDFs), Analysen, Auswertungen | `daten/` |
 
+## Dev
+
+- Start: `cp .env.example .env.local`, `npm ci`, `npm run dienste` (Datenbank `habit:5440`, Postfach `http://habit:8040`), `npm run dev` → `http://habit:3130`. Worktrees bekommen ihren Port von `cockpit dev up`; dann `SITE_URL` in `.env.local` anpassen.
+- Tests: `npm run ci` = Lint, Typprüfung, Build, Browser-Tests. Braucht Docker, keine `.env`.
+- `npm run e2e` allein nur nach `npm run build`: startet eigene Wegwerf-Datenbank, eigenes Postfach und `next start` auf freien Ports. Argumente nach `--` gehen an Playwright. Mails im Test liest `mailAn` aus `tests/e2e/postfach.ts`.
+- Schema ändern: `prisma/schema.prisma`, dann `npx prisma migrate dev --create-only --name {was}` (mit `DATABASE_URL` in der Umgebung). SQL dem Operator zeigen, bevor es angewendet wird.
+
 ## Konventionen
 
-{Projektspezifisches, das nicht aus den Dateien hervorgeht. Ist-Zustand, kein Log.}
+- Name, Logo, Domain und Kontaktadresse nur aus `src/shared/marke/`, nie als Text im Code.
+- Farben nur aus `src/app/globals.css`. `gruen-hell` trägt keine Schrift und ist keine Schriftfarbe (Kontrast).
