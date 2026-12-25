@@ -19,8 +19,8 @@ Dateien: `/home/habit/projects/klimakarma/daten/` — bleiben auf diesem Rechner
 
 - Start: `cp .env.example .env.local`, `npm ci`, `npm run dienste` (Postfach `http://habit:8040`, Test-Empfänger für das Wiki `http://habit:8041`), `npm run dev` → `http://habit:3130`. Worktrees bekommen ihren Port von `cockpit dev up`; dann `SITE_URL` in `.env.local` anpassen.
 - Tests: `npm run ci` = Lint, Typprüfung, Build, Browser-Tests. Braucht Docker, keine `.env`.
-- `npm run e2e` allein nur nach `npm run build`: startet eigenes Postfach, eigenen Test-Empfänger und `next start` auf freien Ports. Argumente nach `--` gehen an Playwright. Mails im Test liest `mailAn` aus `tests/e2e/postfach.ts`, Anfragen im Wiki `imWiki` aus `tests/e2e/wiki.ts`.
-- Die Webseite hat keine Datenbank. Die API des Wikis (Vertrag: KLI-19) spielt `tests/e2e/test-wiki.mjs` nach; ändert sich der Vertrag, dort mitziehen.
+- `npm run e2e` allein nur nach `npm run build`: startet eigenes Postfach, eigenen Test-Empfänger und `next start` auf freien Ports. Argumente nach `--` gehen an Playwright. Mails im Test liest `mailAn` aus `tests/e2e/postfach.ts`, Anfragen und Einträge im Wiki `imWiki` und `aufDerWarteliste` aus `tests/e2e/wiki.ts`.
+- Die Webseite hat keine Datenbank. Die API des Wikis (Verträge: Anfragen KLI-19, Warteliste und Newsletter KLI-22) spielt `tests/e2e/test-wiki.mjs` nach; ändert sich der Vertrag, dort mitziehen.
 
 ## Konventionen
 

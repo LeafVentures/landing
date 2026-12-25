@@ -7,11 +7,11 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 | `src/shared/marke/` | Name, Logo, Domain, Kontaktadresse |
 | `src/shared/gruppen/` | Zentrale Liste der fünf Gruppen. `einstiege()` liefert die sichtbaren nach Position; Startseite und Menü lesen daraus. Neue Unterseite: `fertig: true` |
 | `src/shared/gestaltung/` | Kopf- und Fußbereich, `Auftakt` und `Schritte` für Unterseiten, `Hinweis` für „Geplant“ und „Bald verfügbar“ |
-| `src/shared/wiki/` | `sendeAnWiki(pfad, daten)` ruft die API des internen Wikis auf (Vertrag: KLI-19); wirft, wenn es die Daten nicht annimmt |
+| `src/shared/wiki/` | API des internen Wikis (Verträge: Anfragen KLI-19, Warteliste und Newsletter KLI-22). `sendeAnWiki(pfad, daten)` wirft, wenn es die Daten nicht annimmt; `frageWiki` liefert die Antwort und wiederholt einmal |
 | `src/shared/mail/` | `sendeMail({ an, betreff, text, antwortAn })`, Absender ist die Kontaktadresse; wirft, wenn der Versand scheitert |
 | `src/features/anfrage/` | Formulare Laden und Gespräch, je Gruppe nach `formularart`: prüfen, ans Wiki schicken, dann E-Mail an die Kontaktadresse. Fällt eins aus, steht der Grund im Log; ohne Wiki trägt die E-Mail einen Hinweis. Fällt beides aus, sieht der Absender einen Fehler |
 | `src/shared/formular/` | Was alle Formulare brauchen: Grenze je Absender, Prüfung der E-Mail-Adresse |
-| `src/features/warteliste/` | Warteliste mit Double-Opt-in: `eintragen.ts` meldet dem Wiki die Anmeldung und verschickt die E-Mail, `link.ts` prüft und bestätigt, `einwilligung.ts` trägt Wortlaut und Version |
+| `src/features/warteliste/` | Warteliste mit Double-Opt-in: `eintragen.ts` meldet die Adresse beim Wiki an und verschickt die E-Mail, `linkstand.ts` liest den Link, `bestaetigen.ts` löst ihn ein, `einwilligung.ts` trägt Wortlaut und Version |
 | `src/features/stempelkarte/` | Schaubild der Stempelkarte |
 | `src/features/rechtstexte/` | Impressum, Datenschutz, Nutzungsbedingungen, Konto löschen, Hilfe; Texte als HTML unter `texte/` |
 | `public/.well-known/` | App-Link-Dateien für iOS und Android |
@@ -25,12 +25,11 @@ Ein verstecktes Feld fängt Programme ab. Je Absender gehen fünf Anfragen und f
 
 ## Warteliste
 
-- Je Adresse ein Eintrag. Die Antwort auf der Seite ist immer gleich, auch wenn die Adresse schon existiert; Bestätigte bekommen eine Mail, die ihnen das sagt.
-- Je Adresse höchstens eine Mail in zehn Minuten und fünf in 24 Stunden.
-- Scheitert die Mail, wird nichts gespeichert und die Seite sagt es.
+- Einträge, Status und Mailbremse liegen im Wiki. Es entscheidet, welche Mail rausgeht: Bestätigung, „schon dabei“ oder keine. Die Webseite erzeugt den Link und schickt dem Wiki nur seinen Hash.
+- Die Antwort auf der Seite ist immer gleich, auch wenn die Adresse schon existiert.
+- Fällt das Wiki oder der Versand aus, nimmt die Webseite die Anmeldung im Wiki zurück und sagt es dem Besucher.
 - Der Link gilt 48 Stunden. Bestätigt wird per Knopf, nicht beim Öffnen: Mail-Programme rufen Links vorab auf.
 - Neuer Wortlaut der Einwilligung heißt neue Version in `einwilligung.ts`.
-- Einträge der bisherigen Webseite ohne Double-Opt-in tragen `ohneDoubleOptIn`, bis die Person selbst bestätigt.
 
 ## Fotos
 

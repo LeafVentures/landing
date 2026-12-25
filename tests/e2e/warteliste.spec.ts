@@ -186,6 +186,21 @@ test("Geht die Antwort des Wikis verloren, kommt trotzdem genau eine E-Mail mit 
   expect(await aufDerWarteliste(request, email)).toHaveLength(1);
 });
 
+test("Scheitert das Bestätigen im Wiki, sagt die Seite es und der Knopf bleibt", async ({ page, request }) => {
+  const email = neueAdresse();
+  await trageEin(page, email);
+  await expect(postfachHinweis(page)).toBeVisible();
+  await page.goto(await linkAus(request, email));
+  await stelleEintrag(request, email, { gestoert: true });
+  await page.getByRole("button", { name: "Anmeldung bestätigen" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
+  expect((await aufDerWarteliste(request, email))[0].status).toBe("offen");
+
+  await stelleEintrag(request, email, { gestoert: false });
+  await page.getByRole("button", { name: "Anmeldung bestätigen" }).click();
+  await expect(erfolg(page)).toBeVisible();
+});
+
 test("Eine Adresse, die das Wiki ablehnt, zeigt den Fehler am Feld", async ({ page, request }) => {
   const email = `jürgen-${neueAdresse()}`;
   await trageEin(page, email);

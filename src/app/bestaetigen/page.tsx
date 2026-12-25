@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const knopf =
   "inline-flex h-13 items-center rounded-md bg-gruen px-7 text-lg font-bold text-white transition-colors hover:bg-text focus-visible:outline-gruen";
 
-export default async function Bestaetigen({ searchParams }: { searchParams: Promise<{ t?: string | string[] }> }) {
-  const { t } = await searchParams;
+export default async function Bestaetigen({ searchParams }: { searchParams: Promise<{ t?: string | string[]; gescheitert?: string }> }) {
+  const { t, gescheitert } = await searchParams;
   const token = typeof t === "string" ? t : "";
 
   switch (await linkstand(token)) {
@@ -24,6 +24,11 @@ export default async function Bestaetigen({ searchParams }: { searchParams: Prom
         <Seite titel="Nur noch ein Klick." text={`Bestätige, dass du auf die Warteliste von ${marke.name} möchtest.`}>
           <form action={bestaetige}>
             <input type="hidden" name="t" value={token} />
+            {gescheitert && (
+              <p role="alert" className="mb-5 max-w-prose font-medium text-fehler">
+                Das hat gerade nicht geklappt. Versuch es bitte noch einmal. Klappt es nicht? Schreib uns an {marke.kontakt}.
+              </p>
+            )}
             <button type="submit" className={knopf}>
               Anmeldung bestätigen
             </button>

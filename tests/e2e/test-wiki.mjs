@@ -84,6 +84,7 @@ function nimmZurueck({ id }) {
 
 function bestaetige({ linkHash }) {
   const eintrag = mitLink(linkHash);
+  if (eintrag?.gestoert) return undefined;
   if (eintrag?.status !== "bestaetigt" && gilt(eintrag)) eintrag.status = "bestaetigt";
   return { stand: eintrag?.status === "bestaetigt" ? "bestaetigt" : "ungueltig" };
 }
@@ -96,7 +97,9 @@ function linkstand({ linkHash }) {
 
 const nachVertrag = (regeln, freiwillig, arbeit) => (angaben) => {
   const fehler = verstoesse(angaben, regeln, freiwillig);
-  return fehler.length > 0 ? ungueltig(fehler) : [200, arbeit(angaben)];
+  if (fehler.length > 0) return ungueltig(fehler);
+  const antwort = arbeit(angaben);
+  return antwort ? [200, antwort] : [500, {}];
 };
 const nurLink = { linkHash: anmeldung.linkHash };
 

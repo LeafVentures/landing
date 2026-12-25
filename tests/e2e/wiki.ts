@@ -13,6 +13,8 @@ export type Eintrag = {
   linkHash?: string;
   linkLaeuftAb?: string;
   letzteMailAm: number;
+  /** Nur im Test: Das Bestätigen scheitert mit 500. */
+  gestoert?: boolean;
 };
 
 const warteliste = () => `${process.env.WIKI_URL}/empfangen/warteliste`;

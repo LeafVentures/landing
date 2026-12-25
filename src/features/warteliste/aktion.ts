@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { absenderAus, innerhalbDerGrenze, istEmailAdresse } from "@/shared/formular";
 import { marke } from "@/shared/marke";
-import { trageEin } from "./eintragen";
+import { istAbgelehnt, trageEin } from "./eintragen";
 
 type Angaben = { email: string; plz: string };
 
@@ -42,6 +42,11 @@ export async function aufDieWarteliste(_vorher: Stand, formular: FormData): Prom
   try {
     await trageEin(angaben.email.toLowerCase(), angaben.plz || null);
   } catch (fehler) {
+    // Das Wiki prüft Adressen strenger, zum Beispiel ohne Umlaute. Alle anderen Angaben kommen von hier oder sind geprüft.
+    if (istAbgelehnt(fehler)) {
+      console.error("Das Wiki lehnt eine Anmeldung zur Warteliste ab", fehler);
+      return { gesendet: false, angaben, feldfehler: { email: "Diese E-Mail-Adresse können wir nicht annehmen. Bitte prüfe sie oder nimm eine andere." } };
+    }
     console.error("Anmeldung zur Warteliste gescheitert", fehler);
     return abgelehnt(`Wir konnten dir gerade keine E-Mail schicken, darum bist du noch nicht eingetragen. Versuch es bitte noch einmal. Klappt es nicht? ${ausweg}`);
   }

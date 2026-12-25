@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { WartelisteFormular } from "@/features/warteliste";
-import { Hinweis } from "@/shared/gestaltung";
+import { Auftakt, Hinweis } from "@/shared/gestaltung";
 import { marke } from "@/shared/marke";
 
 export const metadata: Metadata = {
@@ -18,20 +18,12 @@ const einkaeufe = [
 export default function Nutzer() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-        <div>
-          <h1 className="text-5xl text-gruen sm:text-7xl">Dein grüner Einkauf zahlt sich aus.</h1>
-          <p className="mt-6 max-w-prose text-lg text-text-leise sm:text-xl">
-            Kauf dort ein, wo es grüne Produkte gibt, und werde dafür belohnt. Trag dich ein, dann erfährst du als Erstes vom
-            Start.
-          </p>
-          <a
-            href="#warteliste"
-            className="mt-8 inline-flex h-13 items-center rounded-md bg-gruen px-7 text-lg font-bold text-white transition-colors hover:bg-text focus-visible:outline-gruen"
-          >
-            Zur Warteliste
-          </a>
-        </div>
+      <Auftakt
+        titel="Dein grüner Einkauf zahlt sich aus."
+        text="Kauf dort ein, wo es grüne Produkte gibt, und werde dafür belohnt. Trag dich ein, dann erfährst du als Erstes vom Start."
+        knopf="Zur Warteliste"
+        ziel="#warteliste"
+      >
         <figure>
           <Image
             src="/fotos/markt.webp"
@@ -44,7 +36,7 @@ export default function Nutzer() {
           />
           <figcaption className="mt-2 text-sm text-text-leise">Symbolfoto</figcaption>
         </figure>
-      </section>
+      </Auftakt>
 
       <section aria-labelledby="einkaeufe" className="border-y border-linie bg-flaeche">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
