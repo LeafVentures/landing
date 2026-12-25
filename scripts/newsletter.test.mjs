@@ -225,3 +225,63 @@ test("Bestaetigungs-Mail: absolute https-Links, echte Zeilenumbrueche, vollstaen
   assert.match(en.html, /lang="en"/);
   await db.close();
 });
+
+test("DOI-Mail im Newsletter-Redesign (DE & EN): Logo, Kontakt team@, keine Telefonnummer, Dark Mode, mobil, Escaping", async () => {
+  const tok = "A".repeat(43);
+  const logoFile = await readFile("public/email/logo.png");
+  assert.ok(logoFile.length > 0, "public/email/logo.png vorhanden");
+  for (const locale of ["de", "en"]) {
+    const u = core.nlUrls("https://klimakarma.app", tok, "B".repeat(43), locale);
+    const mail = core.buildNewsletterConfirmMail(u.confirmUrl, u.unsubUrl, locale);
+    const h = mail.html;
+    // Redesign-Farben und Struktur
+    assert.ok(h.includes("background-color:#E9E4D8"), "Außenhintergrund");
+    assert.ok(h.includes('bgcolor="#FBF8F1"'), "Papier");
+    assert.ok(h.includes('bgcolor="#1B4332"'), "Waldgrün Kopf/Fuß");
+    assert.ok(h.includes("width:600px;max-width:600px"), "600 px Karte");
+    assert.match(h, /<img src="https:\/\/klimakarma\.app\/email\/logo\.png" width="30" height="28" alt="KlimaKarma"/);
+    assert.match(h, /font-family:Georgia,[^"]*">KlimaKarma<\/td>/);
+    // Dark Mode + responsiv
+    assert.ok(h.includes('<meta name="color-scheme" content="light dark">'));
+    assert.ok(h.includes('<meta name="supported-color-schemes" content="light dark">'));
+    assert.ok(h.includes("@media (prefers-color-scheme: dark)"));
+    assert.ok(h.includes("[data-ogsc]"));
+    assert.ok(h.includes("@media only screen and (max-width:620px)"));
+    assert.ok(!/color-scheme" content="light"/.test(h));
+    // Bestätigungslink als Button und als Fallback
+    const c = u.confirmUrl.replace(/&/g, "&amp;");
+    assert.ok(h.includes('<a href="' + c + '" target="_blank" rel="noopener noreferrer" style="display:inline-block'), "Button");
+    assert.ok(h.includes(">" + c + "</a>"), "Fallback-Link");
+    assert.ok(mail.text.includes(u.confirmUrl));
+    // Footer
+    assert.ok(h.includes('href="https://klimakarma.app/datenschutz/website"'));
+    assert.ok(h.includes('href="https://klimakarma.app/impressum"'));
+    assert.ok(h.includes('href="' + u.unsubUrl.replace(/&/g, "&amp;") + '"'));
+    assert.ok(h.includes('href="mailto:team@klimakarma.app"'));
+    assert.ok(mail.text.includes("team@klimakarma.app"));
+    // Keine Telefonnummer, keine alten Farben
+    for (const s of [h, mail.text]) {
+      assert.doesNotMatch(s, /tel:/i);
+      assert.doesNotMatch(s, /\+\d[\d\s/()-]{6,}\d/);
+      assert.doesNotMatch(s, /telefon|phone/i);
+    }
+    assert.ok(!h.includes("#0a7f45") && !h.includes("#080b0a"), "alte Farben entfernt");
+    // Alle href/src absolut https (außer mailto)
+    for (const m of h.matchAll(/(?:href|src)="([^"]*)"/g)) {
+      assert.ok(m[1].startsWith("https://") || m[1].startsWith("mailto:team@klimakarma.app"), m[1]);
+    }
+    if (locale === "de") {
+      assert.match(h, /Ohne Bestätigung wirst du nicht angemeldet/);
+      assert.match(mail.text, /Ohne Bestätigung wirst du nicht angemeldet/);
+    } else {
+      assert.match(h, /Without confirmation, you won't be subscribed/);
+      assert.match(mail.text, /Without confirmation, you won't be subscribed/);
+    }
+  }
+  // Escaping: Sonderzeichen in URLs werden im HTML escaped
+  const evil = core.buildNewsletterConfirmMail('https://klimakarma.app/newsletter/bestaetigen?t=x"onmouseover="alert(1)&a=<b>', 'https://klimakarma.app/newsletter/abmelden?t=y&lang=de', "de");
+  assert.ok(!evil.html.includes('"onmouseover="'));
+  assert.ok(!evil.html.includes("<b>"));
+  assert.ok(evil.html.includes("&quot;onmouseover=&quot;"));
+  assert.ok(evil.html.includes("&amp;a=&lt;b&gt;"));
+});

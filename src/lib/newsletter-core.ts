@@ -66,18 +66,58 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-const NL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+const NL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const NL_SERIF = "Georgia,'Times New Roman',Times,serif";
+
+/** Farben des Newsletter-Redesigns vom 23.12.2026 (04_newsletter_final). */
 const NL_C = {
-  page: "#eef1ec",
-  card: "#ffffff",
-  header: "#080b0a",
-  ink: "#14201a",
-  body: "#3d4a42",
-  muted: "#6b7a70",
-  line: "#e1e7e0",
-  accent: "#9fb896",
-  green: "#0a7f45",
+  outer: "#E9E4D8",
+  paper: "#FBF8F1",
+  header: "#1B4332",
+  ink: "#24302A",
+  green: "#1B4332",
+  sand: "#F3EEE3",
+  button: "#E8D9B5",
+  onDark: "#D8E3D5",
+  onDarkRule: "#3A614E",
 };
+
+/** Gemeinsame <style>-Regeln wie im Newsletter-Redesign: Mobil + Dark Mode (inkl. Outlook.com). */
+const NL_STYLE =
+  "<style>\n" +
+  "  :root { color-scheme: light dark; supported-color-schemes: light dark; }\n" +
+  "  body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }\n" +
+  "  table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; border-collapse:collapse; }\n" +
+  "  img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }\n" +
+  "  a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }\n" +
+  "  @media only screen and (max-width:620px) {\n" +
+  "    .wrap { width:100% !important; max-width:100% !important; }\n" +
+  "    .px { padding-left:20px !important; padding-right:20px !important; }\n" +
+  "    .h1 { font-size:24px !important; line-height:30px !important; }\n" +
+  "    .btn a { display:block !important; text-align:center !important; }\n" +
+  "    .issue { display:none !important; }\n" +
+  "  }\n" +
+  "  @media (prefers-color-scheme: dark) {\n" +
+  "    .outer, body { background-color:#0F1A14 !important; }\n" +
+  "    .paper { background-color:#16271E !important; }\n" +
+  "    .tx, .tx strong { color:#E6EDE3 !important; }\n" +
+  "    .fg, .fg strong { color:#CFE0C8 !important; }\n" +
+  "    .muted { color:#B9CBB4 !important; }\n" +
+  "    .sand { background-color:#1F3529 !important; }\n" +
+  "    .lnk { color:#CFE0C8 !important; }\n" +
+  "    .rule { border-color:#2E4638 !important; }\n" +
+  "    .hdr { background-color:#102A1F !important; }\n" +
+  "  }\n" +
+  "  /* Outlook.com / Outlook App Dark Mode */\n" +
+  "  [data-ogsc] .paper { background-color:#16271E !important; }\n" +
+  "  [data-ogsc] .tx { color:#E6EDE3 !important; }\n" +
+  "  [data-ogsc] .fg { color:#CFE0C8 !important; }\n" +
+  "  [data-ogsc] .muted { color:#B9CBB4 !important; }\n" +
+  "  [data-ogsc] .lnk { color:#CFE0C8 !important; }\n" +
+  "  [data-ogsb] .outer { background-color:#0F1A14 !important; }\n" +
+  "  [data-ogsb] .paper { background-color:#16271E !important; }\n" +
+  "  [data-ogsb] .sand { background-color:#1F3529 !important; }\n" +
+  "</style>";
 
 /** Origin (https) für Links und Logo; ungültige oder relative SITE_URL -> https://klimakarma.app. */
 export function nlSiteBase(siteUrl: string | undefined): string {
@@ -93,7 +133,7 @@ export function nlSiteBase(siteUrl: string | undefined): string {
   return "https://klimakarma.app";
 }
 
-/** Bestätigungs-Mail im KlimaKarma-Mail-Design (wie die Wartelisten-Bestätigung), DE & EN. */
+/** Bestätigungs-Mail im Newsletter-Redesign (23.12.2026): 600 px, Kopf/Fuß Waldgrün, Logo links, DE & EN. */
 export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string, locale: NewsletterLocale = "de") {
   const en = locale === "en";
   const t = en
@@ -101,13 +141,17 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
         subject: "One click: Confirm your KlimaKarma Newsletter",
         preheader: "One click and you're in: confirm your weekly KlimaKarma newsletter.",
         label: "Newsletter",
+        eyebrow: "Confirm your subscription",
         h1: "One click away from KlimaKarma",
-        hello: "Hello,",
+        hello: "Hi,",
         ask: "great to have you! Please confirm your subscription to the weekly KlimaKarma newsletter:",
         button: "Confirm subscription",
         fallback: "Button not working? Copy this link into your browser:",
+        expect: "Once a week: one big question, three news stories, real sources.",
         valid: "The link is valid for 48 hours. You are only subscribed after confirming.",
-        ignore: "If you did not sign up, just ignore this email.",
+        ignore: "If you did not sign up, just ignore this email. Without confirmation, you won't be subscribed.",
+        questions: "Questions? Write to us at",
+        why: "You are receiving this email because this address was used to sign up for the weekly KlimaKarma newsletter.",
         privacy: "Privacy",
         imprint: "Imprint",
         unsub: "Unsubscribe",
@@ -116,13 +160,17 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
         subject: "Kurz bestätigen: Dein KlimaKarma-Newsletter",
         preheader: "Nur noch ein Klick: Bestätige deine Anmeldung zum wöchentlichen KlimaKarma-Newsletter.",
         label: "Newsletter",
+        eyebrow: "Anmeldung bestätigen",
         h1: "Noch ein Klick – dann bist du dabei",
         hello: "Hallo,",
         ask: "schön, dass du dabei sein willst! Bitte bestätige deine Anmeldung zum wöchentlichen KlimaKarma-Newsletter:",
         button: "Anmeldung bestätigen",
         fallback: "Der Button funktioniert nicht? Kopiere diesen Link in deinen Browser:",
+        expect: "Jede Woche: eine große Frage, drei News, echte Quellen.",
         valid: "Der Link ist 48 Stunden gültig. Erst nach der Bestätigung bist du angemeldet.",
-        ignore: "Wenn du dich nicht angemeldet hast, ignoriere diese Mail einfach.",
+        ignore: "Wenn du dich nicht angemeldet hast, ignoriere diese Mail einfach. Ohne Bestätigung wirst du nicht angemeldet.",
+        questions: "Fragen? Schreib uns an",
+        why: "Du erhältst diese E-Mail, weil diese Adresse für den wöchentlichen KlimaKarma-Newsletter eingetragen wurde.",
         privacy: "Datenschutz",
         imprint: "Impressum",
         unsub: "Abmelden",
@@ -134,6 +182,8 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
     /* Fallback */
   }
   const c = esc(confirmUrl);
+  const privacyUrl = origin + "/datenschutz/website";
+  const imprintUrl = origin + "/impressum";
 
   const text = [
     t.hello,
@@ -141,74 +191,94 @@ export function buildNewsletterConfirmMail(confirmUrl: string, unsubUrl: string,
     t.ask,
     confirmUrl,
     "",
+    t.expect,
+    "",
     t.valid,
     t.ignore,
     "",
+    t.questions + " team@klimakarma.app.",
+    "",
     "--",
     "KlimaKarma · " + origin.replace(/^https?:\/\//, ""),
-    t.privacy + ": " + origin + "/datenschutz/website · " + t.imprint + ": " + origin + "/impressum",
+    t.why,
+    t.privacy + ": " + privacyUrl + " · " + t.imprint + ": " + imprintUrl + " · team@klimakarma.app",
     t.unsub + ": " + unsubUrl,
   ].join("\n");
 
   const p = (s: string, extra = "") =>
-    '<p style="margin:0 0 16px 0;font-family:' + NL_FONT + ";font-size:16px;line-height:26px;color:" + NL_C.body + ";" + extra + '">' + s + "</p>";
+    '<p class="tx" style="margin:0 0 12px 0;font-family:' + NL_FONT + ";font-size:16px;line-height:23px;color:" + NL_C.ink + ";" + extra + '">' + s + "</p>";
 
+  // Sandfarbener Pill-Button wie im Redesign, auf Waldgrün-Fläche; VML-Fallback für Outlook.
   const button =
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">\n<tr>\n' +
-    '<td align="center" bgcolor="' + NL_C.green + '" style="background-color:' + NL_C.green + ';border-radius:12px;">\n' +
+    '<td align="center" bgcolor="' + NL_C.button + '" style="background-color:' + NL_C.button + ';border-radius:22px;">\n' +
     '<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="' + c +
-    '" style="height:52px;v-text-anchor:middle;width:280px;" arcsize="23%" stroke="f" fillcolor="' + NL_C.green +
-    '"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:17px;font-weight:bold;">' + esc(t.button) +
+    '" style="height:44px;v-text-anchor:middle;width:260px;" arcsize="50%" stroke="f" fillcolor="' + NL_C.button +
+    '"><w:anchorlock/><center style="color:' + NL_C.green + ';font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">' + esc(t.button) +
     "</center></v:roundrect><![endif]-->\n" +
-    '<!--[if !mso]><!--><a href="' + c + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:16px 40px;font-family:' +
-    NL_FONT + ";font-size:17px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;background-color:" + NL_C.green +
-    ';">' + esc(t.button) + "</a><!--<![endif]-->\n</td>\n</tr>\n</table>";
+    '<!--[if !mso]><!--><a href="' + c + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 28px;font-family:' +
+    NL_FONT + ";font-size:15px;line-height:20px;font-weight:bold;color:" + NL_C.green + ";text-decoration:none;border-radius:22px;background-color:" + NL_C.button +
+    ';">' + esc(t.button) + " &rarr;</a><!--<![endif]-->\n</td>\n</tr>\n</table>";
 
   const content = [
-    '<h1 style="margin:0 0 16px 0;font-family:' + NL_FONT + ";font-size:26px;line-height:34px;font-weight:700;color:" + NL_C.ink +
-      ';letter-spacing:-0.3px;">' + esc(t.h1) + "</h1>",
-    p(esc(t.hello)),
-    p(esc(t.ask)),
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px 0;"><tr><td align="center">' +
-      button + "</td></tr></table>",
-    '<p style="margin:0 0 6px 0;font-family:' + NL_FONT + ";font-size:13px;line-height:20px;color:" + NL_C.muted + ';text-align:center;">' + esc(t.fallback) + "</p>",
-    '<p style="margin:0 0 24px 0;font-family:' + NL_FONT + ';font-size:13px;line-height:20px;text-align:center;word-break:break-all;"><a href="' + c +
-      '" target="_blank" rel="noopener noreferrer" style="color:' + NL_C.green + ';text-decoration:underline;word-break:break-all;">' + c + "</a></p>",
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ' + NL_C.line +
-      ";padding-top:18px;font-family:" + NL_FONT + ";font-size:13px;line-height:20px;color:" + NL_C.muted + ';">' +
+    p("<strong>" + esc(t.hello) + "</strong> " + esc(t.ask)),
+    '<p class="fg" style="margin:6px 0 6px 0;font-family:' + NL_FONT + ";font-size:12px;line-height:16px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold;color:" + NL_C.green + ';">' + esc(t.eyebrow) + "</p>",
+    '<h1 class="h1 fg" style="margin:0 0 16px 0;font-family:' + NL_SERIF + ";font-weight:normal;font-size:26px;line-height:32px;color:" + NL_C.green + ';mso-line-height-rule:exactly;">' + esc(t.h1) + "</h1>",
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.header + '" class="hdr" style="margin:0 0 14px 0;background-color:' + NL_C.header + ';border-radius:10px;">\n' +
+      '<tr><td class="btn" align="center" style="padding:18px 20px;">' + button + "</td></tr>\n</table>",
+    '<p class="muted" style="margin:0 0 6px 0;font-family:' + NL_FONT + ';font-size:13px;line-height:20px;color:#5C6B62;text-align:center;">' + esc(t.fallback) + "</p>",
+    '<p style="margin:0 0 18px 0;font-family:' + NL_FONT + ';font-size:13px;line-height:20px;text-align:center;word-break:break-all;"><a href="' + c +
+      '" target="_blank" rel="noopener noreferrer" class="lnk" style="color:' + NL_C.green + ';text-decoration:underline;word-break:break-all;">' + c + "</a></p>",
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.sand + '" class="sand" style="margin:0 0 16px 0;background-color:' + NL_C.sand + ';border-radius:10px;"><tr>' +
+      '<td width="4" bgcolor="' + NL_C.green + '" style="width:4px;background-color:' + NL_C.green + ';border-radius:10px 0 0 10px;font-size:0;line-height:0;">&nbsp;</td>' +
+      '<td class="tx" style="padding:10px 16px 10px 14px;font-family:' + NL_FONT + ";font-size:15px;line-height:21px;color:" + NL_C.ink + ';">' + esc(t.expect) + "</td></tr></table>",
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="rule muted" style="border-top:1px solid #E4DCCB;padding-top:14px;font-family:' +
+      NL_FONT + ';font-size:13px;line-height:20px;color:#5C6B62;">' +
       esc(t.ignore) + "<br>" + esc(t.valid) + "</td></tr></table>",
+    '<p class="tx" style="margin:14px 0 0 0;font-family:' + NL_FONT + ";font-size:15px;line-height:21px;color:" + NL_C.ink + ';">' + esc(t.questions) +
+      ' <a href="mailto:team@klimakarma.app" class="lnk" style="color:' + NL_C.green + ';text-decoration:underline;">team@klimakarma.app</a>.</p>',
   ].join("\n");
 
-  const footLink = (href: string, label: string) =>
-    '<a href="' + esc(href) + '" style="color:' + NL_C.muted + ';text-decoration:underline;">' + esc(label) + "</a>";
+  const footLink = (href: string, label: string, bold = false) =>
+    '<a href="' + esc(href) + '" class="fl" style="color:' + NL_C.paper + ";text-decoration:underline;" + (bold ? "font-weight:bold;" : "") + '">' + esc(label) + "</a>";
 
   const html =
-    '<!doctype html>\n<html lang="' + locale + '" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">\n<head>\n' +
+    '<!doctype html>\n<html lang="' + locale + '" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">\n<head>\n' +
     '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
-    '<meta name="x-apple-disable-message-reformatting">\n<meta name="color-scheme" content="light">\n<meta name="supported-color-schemes" content="light">\n' +
-    "<title>" + esc(t.subject) + "</title>\n<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->\n</head>\n" +
-    '<body style="margin:0;padding:0;background-color:' + NL_C.page + ';-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">\n' +
-    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">' + esc(t.preheader) + "</div>\n" +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.page + '" style="background-color:' + NL_C.page + ';">\n<tr>\n' +
-    '<td align="center" style="padding:32px 12px;">\n<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->\n' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">\n<tr>\n' +
-    '<td bgcolor="' + NL_C.header + '" style="background-color:' + NL_C.header + ';border-radius:16px 16px 0 0;padding:22px 32px;">\n' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n<tr>\n' +
-    '<td valign="middle" style="font-family:' + NL_FONT + ';font-size:20px;line-height:24px;font-weight:600;color:#e8efe6;letter-spacing:-0.2px;">KlimaKarma</td>\n' +
-    '<td align="right" valign="middle" style="font-family:' + NL_FONT + ";font-size:12px;line-height:16px;letter-spacing:1.2px;text-transform:uppercase;color:" + NL_C.accent + ';">' + t.label + "</td>\n" +
-    '<td align="right" valign="middle" width="56" style="width:56px;padding-left:16px;"><img src="' + esc(origin + "/email/logo.png") +
-    '" width="46" height="44" alt="KlimaKarma" style="display:block;width:46px;height:44px;border:0;outline:none;text-decoration:none;"></td>\n' +
-    "</tr>\n</table>\n</td>\n</tr>\n" +
-    '<tr>\n<td height="4" bgcolor="' + NL_C.green + '" style="height:4px;line-height:4px;font-size:0;background-color:' + NL_C.green + ';">&nbsp;</td>\n</tr>\n' +
-    '<tr>\n<td bgcolor="' + NL_C.card + '" style="background-color:' + NL_C.card + ";padding:36px 32px 32px 32px;border-left:1px solid " + NL_C.line +
-    ";border-right:1px solid " + NL_C.line + ';">\n' + content + "\n</td>\n</tr>\n<tr>\n" +
-    '<td bgcolor="' + NL_C.card + '" align="center" style="background-color:' + NL_C.card + ";border-radius:0 0 16px 16px;border:1px solid " + NL_C.line +
-    ";border-top:1px solid " + NL_C.line + ";padding:18px 32px;font-family:" + NL_FONT + ";font-size:12px;line-height:18px;color:" + NL_C.muted + ';">\n' +
-    'KlimaKarma &middot; <a href="' + esc(origin) + '/" style="color:' + NL_C.muted + ';text-decoration:none;">klimakarma.app</a>' +
-    " &middot; " + footLink(origin + "/datenschutz/website", t.privacy) +
-    " &middot; " + footLink(origin + "/impressum", t.imprint) +
-    " &middot; " + footLink(unsubUrl, t.unsub) +
-    "\n</td>\n</tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td>\n</tr>\n</table>\n</body>\n</html>";
+    '<meta http-equiv="X-UA-Compatible" content="IE=edge">\n<meta name="x-apple-disable-message-reformatting">\n' +
+    '<meta name="color-scheme" content="light dark">\n<meta name="supported-color-schemes" content="light dark">\n' +
+    "<title>" + esc(t.subject) + "</title>\n" +
+    "<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>\n" +
+    "<style>table,td,p,h1,h2,h3,a{font-family:Arial,Helvetica,sans-serif !important;}</style><![endif]-->\n" +
+    NL_STYLE + "\n</head>\n" +
+    '<body class="outer" style="margin:0;padding:0;background-color:' + NL_C.outer + ';">\n' +
+    '<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">' + esc(t.preheader) + "</div>\n" +
+    '<table role="presentation" class="outer" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.outer + '" style="background-color:' + NL_C.outer + ';">\n<tr><td align="center" style="padding:6px 0;">\n' +
+    '<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->\n' +
+    '<table role="presentation" class="wrap paper" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.paper + '" style="width:600px;max-width:600px;background-color:' + NL_C.paper + ';border-radius:14px;overflow:hidden;">\n' +
+    "\n<!-- Kopf -->\n" +
+    '<tr><td class="hdr px" bgcolor="' + NL_C.header + '" style="background-color:' + NL_C.header + ';padding:8px 32px;">\n' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>\n' +
+    '<td valign="middle" width="52" style="width:52px;">\n' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="' + NL_C.paper + '" style="background-color:' + NL_C.paper + ';border-radius:10px;"><tr><td style="padding:5px 6px;line-height:0;">\n' +
+    '<img src="' + esc(origin + "/email/logo.png") + '" width="30" height="28" alt="KlimaKarma" style="display:block;width:30px;height:28px;border:0;">\n' +
+    "</td></tr></table></td>\n" +
+    '<td valign="middle" style="padding-left:12px;font-family:' + NL_SERIF + ";font-size:21px;line-height:26px;color:" + NL_C.paper + ';">KlimaKarma</td>\n' +
+    '<td class="issue" valign="middle" align="right" style="font-family:' + NL_FONT + ";font-size:12px;line-height:16px;letter-spacing:1.2px;text-transform:uppercase;color:" + NL_C.onDark + ';">' + esc(t.label) + "</td>\n" +
+    "</tr></table>\n</td></tr>\n" +
+    "\n<!-- Inhalt -->\n" +
+    '<tr><td class="px" style="padding:22px 32px 22px 32px;">\n' + content + "\n</td></tr>\n" +
+    "\n<!-- Footer -->\n" +
+    '<tr><td class="hdr px" bgcolor="' + NL_C.header + '" style="background-color:' + NL_C.header + ';padding:12px 32px 12px 32px;">\n' +
+    '<p style="margin:0 0 8px 0;font-family:' + NL_FONT + ";font-size:13px;line-height:21px;color:" + NL_C.onDark + ';">' + esc(t.why) + " <span>" +
+    footLink(unsubUrl, t.unsub, true) +
+    ' &nbsp;&middot;&nbsp; <a href="mailto:team@klimakarma.app" class="fl" style="color:' + NL_C.paper + ';text-decoration:underline;">team@klimakarma.app</a>' +
+    " &nbsp;&middot;&nbsp; " + footLink(privacyUrl, t.privacy) +
+    " &nbsp;&middot;&nbsp; " + footLink(imprintUrl, t.imprint) +
+    "</span></p>\n" +
+    '<p style="margin:0;padding-top:7px;border-top:1px solid ' + NL_C.onDarkRule + ";font-family:" + NL_FONT + ";font-size:12px;line-height:18px;color:" + NL_C.onDark + ';"><strong>KlimaKarma</strong> &nbsp;&middot;&nbsp; <a href="' +
+    esc(origin) + '/" class="fl" style="color:' + NL_C.onDark + ';text-decoration:none;">klimakarma.app</a></p>\n' +
+    "</td></tr>\n\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>";
   return { subject: t.subject, text, html };
 }
 
