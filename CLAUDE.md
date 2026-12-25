@@ -1,9 +1,9 @@
 # Klimakarma
 
-Team KLI | Deploy: — | Repo: github.com/gentdergent/klimakarma | Linear: P-KLI-1
+Team KLI | Deploy: Coolify (Skill `coolify`; heutige Seite) | Repo: github.com/gentdergent/klimakarma | Linear: P-KLI-1
 Specs: Parent-Issues mit Sub-Issues im Linear-Project. Erkenntnisse, Notizen, Architektur: Documents dort.
 
-Dieses Repo trägt die neue Webseite. Die heutige Webseite klimakarma.app liegt in LeafVentures/landing (nur Lesezugriff).
+Dieses Repo trägt die neue Webseite. Die heutige Webseite klimakarma.app liegt in LeafVentures/landing (nur Lesezugriff) und läuft auf dem Coolify oben. Zugriff und API: Skill `coolify`.
 
 ## Ablage
 
