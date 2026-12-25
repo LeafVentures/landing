@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
-import { marke } from "@/shared/marke";
 import { sendeAnfrage, type Stand } from "./aktion";
 import { felder, MAX_LAENGE, type Feld } from "./pruefung";
 
@@ -78,9 +78,9 @@ export function AnfrageFormular({ gruppe }: { gruppe: string }) {
 
       <p className="text-text-leise sm:col-span-2">
         Wir nutzen deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der{" "}
-        <a href={`https://${marke.domain}/datenschutz`} className="text-gruen underline underline-offset-4">
+        <Link href="/datenschutz/website" className="text-gruen underline underline-offset-4">
           Datenschutzerklärung
-        </a>
+        </Link>
         .
       </p>
       {stand.meldung && (

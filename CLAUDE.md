@@ -24,5 +24,6 @@ Dateien: `/home/habit/projects/klimakarma/daten/` — bleiben auf diesem Rechner
 
 ## Konventionen
 
-- Name, Logo, Domain und Kontaktadresse nur aus `src/shared/marke/`, nie als Text im Code.
+- Name, Logo, Domain und Kontaktadresse nur aus `src/shared/marke/`, nie als Text im Code. Ausnahme: die Rechtstexte unter `src/features/rechtstexte/`.
 - Farben nur aus `src/app/globals.css`. `gruen-hell` trägt keine Schrift und ist keine Schriftfarbe (Kontrast).
+- Rechtstexte der App (`src/features/rechtstexte/texte/`, alles außer `datenschutz-website.html`) sind wortgleich mit klimakarma.app; Wortlaut nur auf Wort des Operators ändern.

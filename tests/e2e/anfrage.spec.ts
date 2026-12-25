@@ -63,6 +63,13 @@ test("Ein leeres Pflichtfeld zeigt den Fehler am Feld, die übrigen Eingaben ble
   expect(await gespeichert(angaben)).toEqual([]);
 });
 
+test("Der Datenschutzhinweis führt zur Erklärung der Webseite", async ({ page }) => {
+  await page.goto("/cafes");
+  await page.getByRole("main").getByRole("link", { name: "Datenschutzerklärung" }).click();
+  await expect(page).toHaveURL(/\/datenschutz\/website$/);
+  await expect(page.getByRole("main")).toContainText("Anfragen von Läden, Ketten und Marken");
+});
+
 test("Eine falsche E-Mail-Adresse zeigt den Fehler am Feld", async ({ page }) => {
   await page.goto("/cafes");
   await fuelleAus(page, { ...neueAngaben(), email: "kim@muster" });

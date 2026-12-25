@@ -15,9 +15,13 @@ export function innerhalbDerGrenze(absender: string, jetzt = Date.now()): boolea
   return true;
 }
 
-/** Der letzte Eintrag stammt vom eigenen Proxy; die davor kann der Absender selbst erfinden. */
+/**
+ * Hinter Cloudflare steht der Besucher in `CF-Connecting-IP`. Sonst gilt der letzte Eintrag in `X-Forwarded-For`:
+ * er stammt vom eigenen Proxy, die davor kann der Absender selbst erfinden.
+ */
 export function absenderAus(kopfzeilen: Headers): string {
-  const adresse = kopfzeilen.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unbekannt";
+  const adresse =
+    kopfzeilen.get("cf-connecting-ip") ?? (kopfzeilen.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unbekannt");
   // Ein IPv6-Anschluss hat ein ganzes /64-Netz; ohne Kürzen wäre jede Anfrage ein neuer Absender.
   return adresse.includes(":") && !adresse.includes(".") ? adresse.split(":").slice(0, 4).join(":") : adresse;
 }
