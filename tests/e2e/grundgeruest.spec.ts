@@ -21,8 +21,8 @@ test("Startseite passt ohne seitliches Scrollen in die Breite", async ({ page })
   expect(ueberstand).toBeLessThanOrEqual(0);
 });
 
-test("Die Seite erreicht die Test-Datenbank", async ({ request }) => {
+test("Die Seite meldet sich als bereit", async ({ request }) => {
   const antwort = await request.get("/api/health");
   expect(antwort.status()).toBe(200);
-  expect(await antwort.json()).toEqual({ datenbank: "ok" });
+  expect(await antwort.json()).toEqual({ seite: "ok" });
 });

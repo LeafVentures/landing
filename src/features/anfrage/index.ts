@@ -1,1 +1,1 @@
-export { AnfrageFormular } from "./formular";
+export { AnfrageAbschnitt } from "./abschnitt";

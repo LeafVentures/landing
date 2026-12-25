@@ -1,8 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { datenbank } from "@/shared/datenbank";
 import { marke } from "@/shared/marke";
 import { mailMitBetreff } from "./postfach";
+import { imWiki } from "./wiki";
 
 // Je Test ein eigener Absender, sonst greift die Grenze gegen Massenanfragen zwischen den Tests.
 test.beforeEach(async ({ page }) => {
@@ -23,9 +23,8 @@ async function fuelleAus(page: Page, angaben: Angaben) {
 }
 const sende = (page: Page) => page.getByRole("button", { name: "Mitmachen" }).click();
 const bestaetigung = (page: Page) => page.getByRole("heading", { name: "Danke, deine Anfrage ist da." });
-const gespeichert = (angaben: Angaben) => datenbank().anfrage.findMany({ where: { laden: angaben.laden } });
 
-test("Von der Startseite zur Anfrage: gespeichert und mit Gruppe beim Team", async ({ page, request }) => {
+test("Von der Startseite zur Anfrage: im Wiki und mit Gruppe beim Team", async ({ page, request }) => {
   const angaben = neueAngaben();
   await page.goto("/");
   await page.getByRole("region", { name: "Wer bist du?" }).getByRole("link", { name: /Cafés und Gastro/ }).click();
@@ -35,19 +34,19 @@ test("Von der Startseite zur Anfrage: gespeichert und mit Gruppe beim Team", asy
   await sende(page);
   await expect(bestaetigung(page)).toBeFocused();
 
-  const anfragen = await gespeichert(angaben);
-  expect(anfragen).toHaveLength(1);
-  expect(anfragen[0]).toMatchObject({ ...angaben, gruppe: "cafes", telefon: "0123 456789", mailFehler: null });
-  expect(anfragen[0].mailVersendetAm).not.toBeNull();
+  expect(await imWiki(request, angaben.email)).toEqual([
+    { ...angaben, id: expect.any(String), gruppe: "cafes", telefon: "0123 456789" },
+  ]);
 
   const mail = await mailMitBetreff(request, angaben.laden);
   expect(mail.Subject).toContain("Cafés und Gastro");
   expect(mail.To[0].Address).toBe(marke.kontakt);
   expect(mail.ReplyTo[0].Address).toBe(angaben.email);
   for (const text of ["Cafés und Gastro", angaben.name, angaben.ort, "0123 456789"]) expect(mail.Text).toContain(text);
+  expect(mail.Text).not.toContain("nicht im Wiki gespeichert");
 });
 
-test("Ein leeres Pflichtfeld zeigt den Fehler am Feld, die übrigen Eingaben bleiben", async ({ page }) => {
+test("Ein leeres Pflichtfeld zeigt den Fehler am Feld, die übrigen Eingaben bleiben", async ({ page, request }) => {
   const angaben = neueAngaben();
   await page.goto("/cafes");
   await fuelleAus(page, { ...angaben, ort: "" });
@@ -60,7 +59,7 @@ test("Ein leeres Pflichtfeld zeigt den Fehler am Feld, die übrigen Eingaben ble
   await expect(page.getByLabel("Dein Name")).toHaveValue(angaben.name);
   await expect(page.getByLabel("Name des Ladens")).toHaveValue(angaben.laden);
   await expect(page.getByLabel("E-Mail")).toHaveValue(angaben.email);
-  expect(await gespeichert(angaben)).toEqual([]);
+  expect(await imWiki(request, angaben.email)).toEqual([]);
 });
 
 test("Der Datenschutzhinweis führt zur Erklärung der Webseite", async ({ page }) => {
@@ -78,30 +77,53 @@ test("Eine falsche E-Mail-Adresse zeigt den Fehler am Feld", async ({ page }) =>
   await expect(page.getByLabel("E-Mail")).toHaveValue("kim@muster");
 });
 
-test("Fällt der E-Mail-Versand aus, ist die Anfrage gespeichert und der Fehler protokolliert", async ({ page }) => {
+test("Fällt der E-Mail-Versand aus, steht die Anfrage trotzdem im Wiki", async ({ page, request }) => {
   const angaben = neueAngaben();
   await page.goto(`${process.env.OHNE_MAIL_URL}/cafes`);
   await fuelleAus(page, angaben);
   await sende(page);
   await expect(bestaetigung(page)).toBeVisible();
-
-  const anfragen = await gespeichert(angaben);
-  expect(anfragen).toHaveLength(1);
-  expect(anfragen[0].mailVersendetAm).toBeNull();
-  expect(anfragen[0].mailFehler).toContain("ECONNREFUSED");
+  expect(await imWiki(request, angaben.email)).toHaveLength(1);
 });
 
-test("Das versteckte Feld hält Spam ab", async ({ page }) => {
+test("Ist das Wiki nicht erreichbar, kommt die E-Mail mit Hinweis an", async ({ page, request }) => {
+  const angaben = neueAngaben();
+  await page.goto(`${process.env.OHNE_WIKI_URL}/cafes`);
+  await fuelleAus(page, angaben);
+  await sende(page);
+  await expect(bestaetigung(page)).toBeVisible();
+
+  const mail = await mailMitBetreff(request, angaben.laden);
+  for (const text of ["nicht im Wiki gespeichert", "Cafés und Gastro", angaben.name, angaben.ort, angaben.email]) {
+    expect(mail.Text).toContain(text);
+  }
+  expect(await imWiki(request, angaben.email)).toEqual([]);
+});
+
+test("Fallen Wiki und E-Mail aus, sieht der Absender einen Fehler und behält seine Eingaben", async ({ page }) => {
+  const angaben = neueAngaben();
+  await page.goto(`${process.env.OHNE_BEIDES_URL}/cafes`);
+  await fuelleAus(page, angaben);
+  await sende(page);
+  await expect(page.getByRole("alert").filter({ hasText: "nicht angekommen" })).toContainText(marke.kontakt);
+  await expect(bestaetigung(page)).toBeHidden();
+  await expect(page.getByLabel("Dein Name")).toHaveValue(angaben.name);
+  await expect(page.getByLabel("Name des Ladens")).toHaveValue(angaben.laden);
+  await expect(page.getByLabel("Ort")).toHaveValue(angaben.ort);
+  await expect(page.getByLabel("E-Mail")).toHaveValue(angaben.email);
+});
+
+test("Das versteckte Feld hält Spam ab", async ({ page, request }) => {
   const angaben = neueAngaben();
   await page.goto("/cafes");
   await fuelleAus(page, angaben);
   await page.locator("[name=zusatz]").evaluate((feld: HTMLInputElement) => (feld.value = "Spam"));
   await sende(page);
   await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
-  expect(await gespeichert(angaben)).toEqual([]);
+  expect(await imWiki(request, angaben.email)).toEqual([]);
 });
 
-test("Nach fünf Anfragen eines Absenders ist vorerst Schluss", async ({ page }) => {
+test("Nach fünf Anfragen eines Absenders ist vorerst Schluss", async ({ page, request }) => {
   const angaben = neueAngaben();
   for (let anfrage = 1; anfrage <= 5; anfrage++) {
     await page.goto("/cafes");
@@ -114,10 +136,10 @@ test("Nach fünf Anfragen eines Absenders ist vorerst Schluss", async ({ page })
   await sende(page);
   await expect(page.getByRole("alert").filter({ hasText: "zu viele Anfragen" })).toBeVisible();
   await expect(page.getByLabel("Name des Ladens")).toHaveValue(angaben.laden);
-  expect(await gespeichert(angaben)).toHaveLength(5);
+  expect(await imWiki(request, angaben.email)).toHaveLength(5);
 });
 
-test("Von der Startseite bis zur Anfrage reicht die Tastatur", async ({ page }) => {
+test("Von der Startseite bis zur Anfrage reicht die Tastatur", async ({ page, request }) => {
   const angaben = neueAngaben();
   const tabBis = async (ziel: ReturnType<Page["getByLabel"]>) => {
     for (let schritt = 0; schritt < 30; schritt++) {
@@ -138,5 +160,5 @@ test("Von der Startseite bis zur Anfrage reicht die Tastatur", async ({ page }) 
   await tabBis(page.getByRole("button", { name: "Mitmachen" }));
   await page.keyboard.press("Enter");
   await expect(bestaetigung(page)).toBeFocused();
-  expect(await gespeichert(angaben)).toHaveLength(1);
+  expect(await imWiki(request, angaben.email)).toHaveLength(1);
 });

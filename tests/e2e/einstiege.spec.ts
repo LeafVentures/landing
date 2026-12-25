@@ -21,10 +21,11 @@ test("Gruppen ohne fertige Unterseite sind kein Einstieg", () => {
   expect(einstiege(gruppen.map((gruppe) => ({ ...gruppe, fertig: false })))).toEqual([]);
 });
 
-test("Alle Einstiege auf der Startseite sind gleich groß", async ({ page }) => {
+test("Alle fünf Einstiege sind auf der Startseite sichtbar und gleich groß", async ({ page }) => {
   await page.goto("/");
   const links = page.getByRole("region", { name: "Wer bist du?" }).getByRole("listitem").getByRole("link");
-  await expect(links).toHaveCount(einstiege().length);
+  await expect(links).toHaveCount(5);
+  for (const link of await links.all()) await expect(link).toBeVisible();
   const masse = await links.evaluateAll((alle) =>
     alle.map((link) => link.getBoundingClientRect()).map(({ width, height }) => `${Math.round(width)}x${Math.round(height)}`),
   );
@@ -32,7 +33,7 @@ test("Alle Einstiege auf der Startseite sind gleich groß", async ({ page }) => 
 });
 
 for (const breite of [390, 1440]) {
-  for (const adresse of ["/", "/cafes", "/nutzer", "/bestaetigen"]) {
+  for (const adresse of ["/", "/cafes", "/laeden", "/ketten", "/marken", "/nutzer", "/bestaetigen"]) {
     test(`${adresse} passt bei ${breite} px ohne seitliches Scrollen`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 900 });
       const antwort = await page.goto(adresse);

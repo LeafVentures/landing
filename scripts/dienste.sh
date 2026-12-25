@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dev-Datenbank und Dev-Postfach starten: `npm run dienste` (stoppen: `npm run dienste -- stop`).
+# Dev-Postfach und Test-Empfänger für das Wiki starten: `npm run dienste` (stoppen: `npm run dienste -- stop`).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
