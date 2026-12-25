@@ -25,6 +25,7 @@ import { Route as EnTermsRouteImport } from './routes/en.terms'
 import { Route as NewsletterAbmeldenRouteImport } from './routes/newsletter.abmelden'
 import { Route as NewsletterBestaetigenRouteImport } from './routes/newsletter.bestaetigen'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiNewsletterSendRouteImport } from './routes/api/newsletter/send'
 import { Route as ApiNewsletterUnsubscribeRouteImport } from './routes/api/newsletter/unsubscribe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNewsletterSendRoute = ApiNewsletterSendRouteImport.update({
+  id: '/api/newsletter/send',
+  path: '/api/newsletter/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiNewsletterUnsubscribeRoute =
   ApiNewsletterUnsubscribeRouteImport.update({
     id: '/api/newsletter/unsubscribe',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/send': typeof ApiNewsletterSendRoute
   '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRoutesByTo {
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/send': typeof ApiNewsletterSendRoute
   '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRoutesById {
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/newsletter/send': typeof ApiNewsletterSendRoute
   '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
 }
 export interface FileRouteTypes {
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/send'
     | '/api/newsletter/unsubscribe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/send'
     | '/api/newsletter/unsubscribe'
   id:
     | '__root__'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/api/auth/$'
+    | '/api/newsletter/send'
     | '/api/newsletter/unsubscribe'
   fileRoutesById: FileRoutesById
 }
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   NewsletterAbmeldenRoute: typeof NewsletterAbmeldenRoute
   NewsletterBestaetigenRoute: typeof NewsletterBestaetigenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiNewsletterSendRoute: typeof ApiNewsletterSendRoute
   ApiNewsletterUnsubscribeRoute: typeof ApiNewsletterUnsubscribeRoute
 }
 
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/newsletter/send': {
+      id: '/api/newsletter/send'
+      path: '/api/newsletter/send'
+      fullPath: '/api/newsletter/send'
+      preLoaderRoute: typeof ApiNewsletterSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/newsletter/unsubscribe': {
       id: '/api/newsletter/unsubscribe'
       path: '/api/newsletter/unsubscribe'
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterAbmeldenRoute: NewsletterAbmeldenRoute,
   NewsletterBestaetigenRoute: NewsletterBestaetigenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiNewsletterSendRoute: ApiNewsletterSendRoute,
   ApiNewsletterUnsubscribeRoute: ApiNewsletterUnsubscribeRoute,
 }
 export const routeTree = rootRouteImport
