@@ -1,5 +1,5 @@
 export type Gruppe = {
-  /** Unterseite der Gruppe; ohne `/` zugleich ihre Kennung in der Datenbank. */
+  /** Unterseite der Gruppe; ohne `/` zugleich ihre Kennung im Wiki. */
   adresse: `/${string}`;
   titel: string;
   kurztext: string;
@@ -25,7 +25,7 @@ export const gruppen: Gruppe[] = [
     kurztext: "Kunden finden dich, weil du grüne Produkte hast.",
     formularart: "laden",
     position: 2,
-    fertig: false,
+    fertig: true,
   },
   {
     adresse: "/ketten",
@@ -33,7 +33,7 @@ export const gruppen: Gruppe[] = [
     kurztext: "Grüne Einkäufe belohnen, gemeinsam planen.",
     formularart: "gespraech",
     position: 3,
-    fertig: false,
+    fertig: true,
   },
   {
     adresse: "/marken",
@@ -41,7 +41,7 @@ export const gruppen: Gruppe[] = [
     kurztext: "Grüne Produkte dort sichtbar machen, wo gekauft wird.",
     formularart: "gespraech",
     position: 4,
-    fertig: false,
+    fertig: true,
   },
   {
     adresse: "/nutzer",

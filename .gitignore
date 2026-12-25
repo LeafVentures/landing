@@ -14,10 +14,9 @@ Thumbs.db
 .claude/settings.local.json
 /daten
 
-# Next.js, Prisma, Playwright
+# Next.js, Playwright
 .next/
 next-env.d.ts
 *.tsbuildinfo
-src/shared/datenbank/generated/
 test-results/
 playwright-report/

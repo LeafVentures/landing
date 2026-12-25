@@ -33,7 +33,8 @@
     color: white;
   }
 
-  input {
+  input,
+  textarea {
     caret-color: var(--color-gruen);
   }
 

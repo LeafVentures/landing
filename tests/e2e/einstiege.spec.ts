@@ -22,7 +22,7 @@ test("Gruppen ohne fertige Unterseite sind kein Einstieg", () => {
 });
 
 for (const breite of [390, 1440]) {
-  for (const adresse of ["/", "/cafes"]) {
+  for (const adresse of ["/", "/cafes", "/laeden", "/ketten", "/marken"]) {
     test(`${adresse} passt bei ${breite} px ohne seitliches Scrollen`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 900 });
       const antwort = await page.goto(adresse);
