@@ -21,6 +21,10 @@ const ueberschrift = (page: Page, name: string) => page.getByRole("heading", { l
 const bestellt = (page: Page) => ueberschrift(page, "Du bekommst den Newsletter.");
 const abgemeldet = (page: Page) => ueberschrift(page, "Du bist abgemeldet.");
 const ungueltig = (page: Page) => ueberschrift(page, "Dieser Link gilt nicht mehr.");
+/** Adresse in der Kopfzeile `List-Unsubscribe` bisheriger E-Mails, mit demselben Token wie der sichtbare Abmeldelink. */
+const oneClick = (link: string) => `/api/newsletter/unsubscribe${new URL(link).search}`;
+/** So meldet ein Mail-Programm nach RFC 8058 ab. */
+const alsMailProgramm = { form: { "List-Unsubscribe": "One-Click" }, maxRedirects: 0 };
 
 const stelle = (request: APIRequestContext, email: string, data: Partial<Eintrag>) => stelleEintrag(request, email, data, "newsletter");
 const status = async (request: APIRequestContext, email: string) => (await imNewsletter(request, email)).map((eintrag) => eintrag.status);
@@ -200,6 +204,42 @@ test("Ein falscher oder fehlender Abmeldelink erklärt den nächsten Schritt", a
   await expect(abmelden(page)).toHaveCount(0);
   await expect(page.getByRole("main")).toContainText("am Ende jeder Newsletter-E-Mail");
   await expect(page.getByRole("main").getByRole("link", { name: marke.kontakt })).toBeVisible();
+});
+
+test("Der Abmelde-Knopf im Mail-Programm meldet ab, das Öffnen seiner Adresse nicht", async ({ page, request }) => {
+  const email = neueAdresse();
+  await bestelle(page, email);
+  await expect(gesendet(page)).toBeVisible();
+  const links = await linksAus(request, email);
+  await page.goto(links.bestaetigen);
+  await bestaetigen(page).click();
+  await expect(bestellt(page)).toBeVisible();
+
+  const geoeffnet = await request.get(oneClick(links.abmelden), { maxRedirects: 0 });
+  expect(geoeffnet.status()).toBe(307);
+  expect(geoeffnet.headers().location).toBe(`/newsletter/abmelden${new URL(links.abmelden).search}`);
+  await page.goto(oneClick(links.abmelden));
+  await expect(page).toHaveURL(links.abmelden);
+  await expect(abmelden(page)).toBeVisible();
+  expect(await status(request, email)).toEqual(["bestaetigt"]);
+
+  expect((await request.post(oneClick(links.abmelden), alsMailProgramm)).status()).toBe(200);
+  expect(await status(request, email)).toEqual(["abgemeldet"]);
+});
+
+test("Der Abmelde-Knopf im Mail-Programm verrät keine unbekannten Links und meldet einen Ausfall des Wikis", async ({ page, request }) => {
+  const unbekannt = `/api/newsletter/unsubscribe?t=${"x".repeat(43)}`;
+  expect((await request.post(unbekannt, alsMailProgramm)).status()).toBe(200);
+  expect((await request.post("/api/newsletter/unsubscribe", alsMailProgramm)).status()).toBe(200);
+  expect((await request.post(`${process.env.OHNE_WIKI_URL}${unbekannt}`, alsMailProgramm)).status()).toBe(500);
+
+  const email = neueAdresse();
+  await bestelle(page, email);
+  await expect(gesendet(page)).toBeVisible();
+  const { abmelden: link } = await linksAus(request, email);
+  await stelle(request, email, { gestoert: true });
+  expect((await request.post(oneClick(link), alsMailProgramm)).status()).toBe(500);
+  expect(await status(request, email)).toEqual(["offen"]);
 });
 
 test("Scheitert Bestätigen oder Abmelden im Wiki, sagt die Seite es und der Knopf bleibt", async ({ page, request }) => {

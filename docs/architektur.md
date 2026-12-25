@@ -17,6 +17,7 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 | `src/features/stempelkarte/` | Schaubild der Stempelkarte |
 | `src/features/rechtstexte/` | Impressum, Datenschutz, Nutzungsbedingungen, Konto löschen, Hilfe; Texte als HTML unter `texte/` |
 | `public/.well-known/` | App-Link-Dateien für iOS und Android |
+| `src/app/api/newsletter/unsubscribe/` | Abmelde-Knopf der Mail-Programme (One-Click nach RFC 8058) für bisherige Newsletter-E-Mails. `POST` meldet ab: 200, auch bei unbekanntem Link; 500, wenn das Wiki ausfällt. `GET` leitet auf `/newsletter/abmelden` weiter |
 | `src/app/api/health/` | `GET /api/health`: 200, wenn die Seite läuft; prüft das Wiki nicht |
 
 Umgebungsvariablen: [.env.example](../.env.example).
