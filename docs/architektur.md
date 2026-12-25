@@ -37,5 +37,5 @@ Symbolfotos unter `public/fotos/`, beide CC0:
 
 | Datei | Quelle |
 |---|---|
-| `markt.webp` | [rawpixel 447819](https://www.rawpixel.com/image/447819/free-photo-image-supermarket-produce-farmers-market), Jakub Kapusnak |
+| `markt.webp` | [rawpixel 5913183](https://www.rawpixel.com/image/5913183/photo-image-public-domain-wooden-free) |
 | `cafe.webp` | [rawpixel 6038978](https://www.rawpixel.com/image/6038978/photo-image-public-domain-wooden-glass) |

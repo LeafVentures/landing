@@ -34,9 +34,9 @@ export default function Laeden() {
         <figure>
           <Image
             src="/fotos/markt.webp"
-            width={1200}
-            height={800}
-            alt="Kisten mit Bohnen, Gurken, Tomaten und Zucchini an einem Marktstand"
+            width={1024}
+            height={683}
+            alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
             preload
             sizes="(min-width: 1024px) 28rem, 100vw"
             className="aspect-4/3 w-full rounded-2xl object-cover object-right lg:aspect-4/5"
