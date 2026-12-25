@@ -14,6 +14,12 @@ export function mailMitBetreff(request: APIRequestContext, betreff: string): Pro
   return sucheMail(request, `subject:"${betreff}"`);
 }
 
+/** Zahl der Mails an `an`, ohne zu warten. */
+export async function anzahlMailsAn(request: APIRequestContext, an: string): Promise<number> {
+  const antwort = await request.get(`${process.env.POSTFACH_URL}/api/v1/search`, { params: { query: `to:"${an}"` } });
+  return ((await antwort.json()) as Treffer).messages.length;
+}
+
 async function sucheMail(request: APIRequestContext, query: string): Promise<Nachricht> {
   const postfach = process.env.POSTFACH_URL;
   let id: string | undefined;

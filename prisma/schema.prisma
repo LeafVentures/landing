@@ -24,3 +24,32 @@ model Anfrage {
   mailVersendetAm DateTime? @db.Timestamptz(3)
   mailFehler      String?
 }
+
+/// Eintrag auf der Warteliste für Nutzer. Fast alles ist freiwillig, damit auch die Einträge der bisherigen Webseite passen.
+model Wartelisteneintrag {
+  id                  String           @id @default(uuid()) @db.Uuid
+  /// Immer in Kleinbuchstaben: je Adresse ein Eintrag.
+  email               String           @unique
+  plz                 String?
+  status              WartelisteStatus @default(unbestaetigt)
+  eingetragenAm       DateTime         @default(now()) @db.Timestamptz(3)
+  /// Nachweis der Einwilligung: Wortlaut und Version des Hinweises bei der letzten Anmeldung vor der Bestätigung.
+  einwilligungAm      DateTime?        @db.Timestamptz(3)
+  einwilligungVersion String?
+  einwilligungText    String?
+  bestaetigtAm        DateTime?        @db.Timestamptz(3)
+  /// SHA-256 (hex) des Tokens im Bestätigungslink, nie der Token selbst. Gleiches Verfahren wie bisher: alte Links gelten weiter.
+  linkHash            String?          @unique
+  linkLaeuftAb        DateTime?        @db.Timestamptz(3)
+  /// Bremse gegen Mailfluten an eine Adresse.
+  letzteMailAm        DateTime?        @db.Timestamptz(3)
+  mailFensterAb       DateTime?        @db.Timestamptz(3)
+  mailsImFenster      Int              @default(0)
+}
+
+enum WartelisteStatus {
+  unbestaetigt
+  bestaetigt
+  /// Von der bisherigen Webseite, eingetragen vor dem Double-Opt-in. Bekommt keine Werbung.
+  ohneDoubleOptIn
+}

@@ -6,3 +6,6 @@ export const marke = {
   /** Datei unter `public/`; dient auch als Favicon. */
   logo: { src: "/marke/logo.svg", breite: 139, hoehe: 132 },
 };
+
+/** Basis für absolute Links, ohne `/` am Ende. Nie aus der Anfrage ableiten: deren Kopfzeilen kann der Absender erfinden. */
+export const seitenAdresse = (): string => (process.env.SITE_URL || `https://${marke.domain}`).replace(/\/+$/, "");

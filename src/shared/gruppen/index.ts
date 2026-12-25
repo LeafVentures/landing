@@ -49,7 +49,7 @@ export const gruppen: Gruppe[] = [
     kurztext: "Grün einkaufen und dafür belohnt werden.",
     formularart: "warteliste",
     position: 5,
-    fertig: false,
+    fertig: true,
   },
 ];
 

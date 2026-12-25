@@ -1,3 +1,5 @@
+import { istEmailAdresse } from "@/shared/formular";
+
 export const felder = ["name", "laden", "ort", "email", "telefon"] as const;
 export type Feld = (typeof felder)[number];
 export type Angaben = Record<Feld, string>;
@@ -23,7 +25,7 @@ export function pruefe(angaben: Angaben): Feldfehler {
     if (!angaben[feld] && fehlt[feld]) fehler[feld] = fehlt[feld];
     else if (angaben[feld].length > MAX_LAENGE) fehler[feld] = `Bitte kürze auf höchstens ${MAX_LAENGE} Zeichen.`;
   }
-  if (!fehler.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>.]{2,}$/.test(angaben.email)) {
+  if (!fehler.email && !istEmailAdresse(angaben.email)) {
     fehler.email = "Bitte gib eine vollständige E-Mail-Adresse an, zum Beispiel name@laden.de.";
   }
   return fehler;

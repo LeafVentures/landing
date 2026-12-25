@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Fuss, Kopf } from "@/shared/gestaltung";
-import { marke } from "@/shared/marke";
+import { marke, seitenAdresse } from "@/shared/marke";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || `https://${marke.domain}`),
+  metadataBase: new URL(seitenAdresse()),
   title: { default: marke.name, template: `%s – ${marke.name}` },
   icons: { icon: marke.logo.src },
 };

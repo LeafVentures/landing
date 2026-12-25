@@ -2,10 +2,10 @@
 
 import { headers } from "next/headers";
 import { datenbank } from "@/shared/datenbank";
+import { absenderAus, innerhalbDerGrenze } from "@/shared/formular";
 import { gruppen } from "@/shared/gruppen";
 import { sendeMail } from "@/shared/mail";
 import { marke } from "@/shared/marke";
-import { absenderAus, innerhalbDerGrenze } from "./grenze";
 import { leseAngaben, pruefe, type Angaben, type Feldfehler } from "./pruefung";
 
 export type Stand = {
