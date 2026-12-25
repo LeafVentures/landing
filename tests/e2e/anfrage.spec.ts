@@ -19,7 +19,7 @@ async function fuelleAus(page: Page, angaben: Angaben) {
   await page.getByLabel("Dein Name").fill(angaben.name);
   await page.getByLabel("Name des Ladens").fill(angaben.laden);
   await page.getByLabel("Ort").fill(angaben.ort);
-  await page.getByLabel("E-Mail").fill(angaben.email);
+  await page.getByLabel("E-Mail", { exact: true }).fill(angaben.email);
 }
 const sende = (page: Page) => page.getByRole("button", { name: "Mitmachen" }).click();
 const bestaetigung = (page: Page) => page.getByRole("heading", { name: "Danke, deine Anfrage ist da." });
@@ -58,7 +58,7 @@ test("Ein leeres Pflichtfeld zeigt den Fehler am Feld, die übrigen Eingaben ble
   await expect(ort).toBeFocused();
   await expect(page.getByLabel("Dein Name")).toHaveValue(angaben.name);
   await expect(page.getByLabel("Name des Ladens")).toHaveValue(angaben.laden);
-  await expect(page.getByLabel("E-Mail")).toHaveValue(angaben.email);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(angaben.email);
   expect(await imWiki(request, angaben.email)).toEqual([]);
 });
 
@@ -73,8 +73,8 @@ test("Eine falsche E-Mail-Adresse zeigt den Fehler am Feld", async ({ page }) =>
   await page.goto("/cafes");
   await fuelleAus(page, { ...neueAngaben(), email: "kim@muster" });
   await sende(page);
-  await expect(page.getByLabel("E-Mail")).toHaveAccessibleDescription(/vollständige E-Mail-Adresse/);
-  await expect(page.getByLabel("E-Mail")).toHaveValue("kim@muster");
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveAccessibleDescription(/vollständige E-Mail-Adresse/);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue("kim@muster");
 });
 
 test("Fällt der E-Mail-Versand aus, steht die Anfrage trotzdem im Wiki", async ({ page, request }) => {
@@ -110,14 +110,14 @@ test("Fallen Wiki und E-Mail aus, sieht der Absender einen Fehler und behält se
   await expect(page.getByLabel("Dein Name")).toHaveValue(angaben.name);
   await expect(page.getByLabel("Name des Ladens")).toHaveValue(angaben.laden);
   await expect(page.getByLabel("Ort")).toHaveValue(angaben.ort);
-  await expect(page.getByLabel("E-Mail")).toHaveValue(angaben.email);
+  await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(angaben.email);
 });
 
 test("Das versteckte Feld hält Spam ab", async ({ page, request }) => {
   const angaben = neueAngaben();
   await page.goto("/cafes");
   await fuelleAus(page, angaben);
-  await page.locator("[name=zusatz]").evaluate((feld: HTMLInputElement) => (feld.value = "Spam"));
+  await page.getByRole("main").locator("[name=zusatz]").evaluate((feld: HTMLInputElement) => (feld.value = "Spam"));
   await sende(page);
   await expect(page.getByRole("alert").filter({ hasText: marke.kontakt })).toBeVisible();
   expect(await imWiki(request, angaben.email)).toEqual([]);
@@ -154,7 +154,7 @@ test("Von der Startseite bis zur Anfrage reicht die Tastatur", async ({ page, re
   await expect(page).toHaveURL(/\/cafes$/);
   await expect(page.getByLabel("Dein Name")).toBeVisible();
   for (const [feld, wert] of [["Dein Name", angaben.name], ["Name des Ladens", angaben.laden], ["Ort", angaben.ort], ["E-Mail", angaben.email]]) {
-    await tabBis(page.getByLabel(feld));
+    await tabBis(page.getByRole("main").getByLabel(feld));
     await page.keyboard.type(wert);
   }
   await tabBis(page.getByRole("button", { name: "Mitmachen" }));

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { marke } from "@/shared/marke";
 
 const rechtliches = [
@@ -8,9 +9,11 @@ const rechtliches = [
   { adresse: "/support", text: "Hilfe" },
 ];
 
-export function Fuss() {
+/** `children` steht über Name, Links und Kontakt. */
+export function Fuss({ children }: { children?: ReactNode }) {
   return (
     <footer className="bg-gruen text-white">
+      {children && <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">{children}</div>}
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="font-bold">{marke.name}</p>
         <nav aria-label="Rechtliches und Hilfe">

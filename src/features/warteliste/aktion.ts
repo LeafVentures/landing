@@ -1,9 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
-import { absenderAus, innerhalbDerGrenze, istEmailAdresse } from "@/shared/formular";
+import { istAbgelehnt } from "@/shared/double-opt-in";
+import { absenderAus, emailFehler, innerhalbDerGrenze } from "@/shared/formular";
 import { marke } from "@/shared/marke";
-import { istAbgelehnt, trageEin } from "./eintragen";
+import { trageEin } from "./eintragen";
 
 type Angaben = { email: string; plz: string };
 
@@ -25,10 +26,8 @@ export async function aufDieWarteliste(_vorher: Stand, formular: FormData): Prom
   if (formular.get("zusatz")) return abgelehnt(`Deine Anmeldung ließ sich nicht senden. ${ausweg}`);
 
   const feldfehler: Partial<Angaben> = {};
-  if (!angaben.email) feldfehler.email = "Bitte gib deine E-Mail-Adresse an.";
-  else if (angaben.email.length > 254 || !istEmailAdresse(angaben.email)) {
-    feldfehler.email = "Bitte gib eine vollständige E-Mail-Adresse an, zum Beispiel name@beispiel.de.";
-  }
+  const falscheEmail = emailFehler(angaben.email);
+  if (falscheEmail) feldfehler.email = falscheEmail;
   if (angaben.plz && !/^\d{5}$/.test(angaben.plz)) {
     feldfehler.plz = "Eine Postleitzahl hat fünf Ziffern. Du kannst das Feld auch leer lassen.";
   }

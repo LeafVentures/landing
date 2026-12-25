@@ -22,7 +22,7 @@ test("Kleine Läden: Anfrage im Wiki, E-Mail nennt die Gruppe", async ({ page, r
   await page.getByLabel("Dein Name").fill(angaben.name);
   await page.getByLabel("Name des Ladens").fill(angaben.laden);
   await page.getByLabel("Ort").fill(angaben.ort);
-  await page.getByLabel("E-Mail").fill(angaben.email);
+  await page.getByLabel("E-Mail", { exact: true }).fill(angaben.email);
   await page.getByRole("button", { name: "Mitmachen" }).click();
   await expect(page.getByRole("heading", { name: danke })).toBeFocused();
 
@@ -49,7 +49,7 @@ for (const { gruppe, titel } of [
     await expect(page).toHaveURL(new RegExp(`/${gruppe}$`));
     await page.getByLabel("Dein Name").fill(angaben.name);
     await page.getByLabel("Firma").fill(angaben.firma);
-    await page.getByLabel("E-Mail").fill(angaben.email);
+    await page.getByLabel("E-Mail", { exact: true }).fill(angaben.email);
     await page.getByLabel("Nachricht").fill(angaben.nachricht);
     await page.getByRole("button", { name: "Gespräch anfragen" }).click();
     await expect(page.getByRole("heading", { name: danke })).toBeFocused();
@@ -67,13 +67,13 @@ for (const { gruppe, titel } of [
     await page.goto(`/${gruppe}`);
     await page.getByLabel("Dein Name").fill("[TEST] Kim Muster");
     await page.getByLabel("Firma").fill("[TEST] Firma");
-    await page.getByLabel("E-Mail").fill(email);
+    await page.getByLabel("E-Mail", { exact: true }).fill(email);
     await page.getByRole("button", { name: "Gespräch anfragen" }).click();
     const nachricht = page.getByLabel("Nachricht");
     await expect(nachricht).toHaveAccessibleDescription("Bitte schreib uns kurz, worum es geht.");
     await expect(nachricht).toBeFocused();
     await expect(page.getByLabel("Firma")).toHaveValue("[TEST] Firma");
-    await expect(page.getByLabel("E-Mail")).toHaveValue(email);
+    await expect(page.getByLabel("E-Mail", { exact: true })).toHaveValue(email);
     expect(await imWiki(request, email)).toEqual([]);
   });
 }
