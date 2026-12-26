@@ -8,12 +8,13 @@ type Props = {
   /** Seitenverhältnis und Ausschnitt. */
   ausschnitt: string;
   neigung?: string;
+  /** Breite des ganzen Bilds, nicht des Ausschnitts: Hochkant aus einem Querformat braucht es fast doppelt so breit. */
   sizes?: string;
   preload?: boolean;
 };
 
 /** Symbolfoto als gerissener Abzug mit weißem Rand, von Hand beschriftet. */
-export function Foto({ src, alt, breite, hoehe, ausschnitt, neigung = "", sizes = "(min-width: 1024px) 32rem, 100vw", preload }: Props) {
+export function Foto({ src, alt, breite, hoehe, ausschnitt, neigung = "", sizes = "(min-width: 1024px) 52rem, 115vw", preload }: Props) {
   return (
     <figure className={neigung}>
       <div className="drop-shadow-[0_14px_18px_rgb(0_0_0/0.28)]">

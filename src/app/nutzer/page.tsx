@@ -20,12 +20,12 @@ export default function Nutzer() {
         ziel="#warteliste"
       >
         <Foto
-          src="/fotos/markt.webp"
-          breite={1024}
-          hoehe={683}
-          alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
+          src="/fotos/vorrat.webp"
+          breite={1920}
+          hoehe={1440}
+          alt="Vorratsgläser mit Hafer, Bohnen und Getreide auf einem Regal"
           preload
-          ausschnitt="aspect-4/3 lg:aspect-square"
+          ausschnitt="aspect-4/3 object-right lg:aspect-square"
           neigung="lg:rotate-2"
         />
       </Auftakt>

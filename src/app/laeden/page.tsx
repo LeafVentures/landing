@@ -32,12 +32,12 @@ export default function Laeden() {
         knopf="Anfrage schreiben"
       >
         <Foto
-          src="/fotos/markt.webp"
-          breite={1024}
-          hoehe={683}
-          alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
+          src="/fotos/kleiderstange.webp"
+          breite={1920}
+          hoehe={1280}
+          alt="Kleidung auf Holzbügeln an einer Stange vor einem Laden"
           preload
-          ausschnitt="aspect-4/3 object-right lg:aspect-4/5"
+          ausschnitt="aspect-4/3 object-[75%_50%] lg:aspect-4/5"
           neigung="lg:rotate-2"
         />
       </Auftakt>

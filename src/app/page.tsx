@@ -31,10 +31,10 @@ export default function Startseite() {
           </div>
         </div>
         <Foto
-          src="/fotos/tasse.webp"
-          breite={1200}
-          hoehe={800}
-          alt="Zwei Hände halten eine Tasse Cappuccino"
+          src="/fotos/tomaten.webp"
+          breite={1920}
+          hoehe={1280}
+          alt="Eine Schale Tomaten wird von Hand zu Hand gereicht"
           preload
           ausschnitt="aspect-4/3 lg:aspect-4/5"
           neigung="lg:rotate-2"
@@ -60,10 +60,10 @@ export default function Startseite() {
             </ul>
           </div>
           <Foto
-            src="/fotos/markt.webp"
-            breite={1024}
-            hoehe={683}
-            alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
+            src="/fotos/korb.webp"
+            breite={1920}
+            hoehe={1280}
+            alt="Ein geflochtener Korb mit Spargel, Tomaten, Avocados und Paprika"
             ausschnitt="aspect-4/3 lg:aspect-3/4"
             neigung="self-center lg:-rotate-2"
           />
@@ -88,13 +88,13 @@ export default function Startseite() {
         <div className="tinte bogen grid lg:grid-cols-[1fr_1.15fr]">
           <figure className="relative min-h-80 lg:min-h-[34rem]">
             <Image
-              src="/fotos/theke.webp"
+              src="/fotos/runde.webp"
               fill
-              alt="Eine Tasse und ein Topf mit Blumen auf einer Holztheke"
-              sizes="(min-width: 1024px) 38rem, 100vw"
-              className="object-cover object-[8%_50%]"
+              alt="Drei Gäste stoßen im Café mit ihren Getränken an"
+              sizes="(min-width: 1024px) 52rem, 125vw"
+              className="object-cover object-[25%_50%] lg:object-center"
             />
-            <figcaption className="absolute top-7 left-8 font-hand text-xl text-grund">Symbolfoto</figcaption>
+            <figcaption className="absolute top-7 left-8 font-hand text-xl text-text">Symbolfoto</figcaption>
           </figure>
           <div className="self-center px-7 pt-10 pb-14 sm:px-12 lg:px-14">
             <h2 id="cafe" className="titel-2">

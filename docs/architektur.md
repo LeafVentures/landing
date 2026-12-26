@@ -42,11 +42,13 @@ Ein verstecktes Feld fängt Programme ab. Je Absender gehen in zehn Minuten fün
 
 ## Fotos
 
-Symbolfotos unter `public/fotos/`, alle CC0:
+Symbolfotos unter `public/fotos/`, alle CC0. CC0 deckt das Recht am eigenen Bild nicht ab: keine Fotos mit erkennbaren Personen. Die Bilder von Commons stammen aus der Zeit, als Unsplash noch CC0 war (bis Juni 2017).
 
-| Datei | Quelle |
-|---|---|
-| `markt.webp` | [rawpixel 5913183](https://www.rawpixel.com/image/5913183/photo-image-public-domain-wooden-free) |
-| `cafe.webp` | [rawpixel 6038978](https://www.rawpixel.com/image/6038978/photo-image-public-domain-wooden-glass) |
-| `tasse.webp` | [StockSnap 4DW84GDZ41](https://stocksnap.io/photo/coffee-hot-4DW84GDZ41) |
-| `theke.webp` | [rawpixel 5967554](https://www.rawpixel.com/image/5967554/cafe-window-and-cup) |
+| Datei | Platz | Quelle |
+|---|---|---|
+| `tomaten.webp` | Startseite, Auftakt | [Commons, Tomato Garden](https://commons.wikimedia.org/wiki/File:Tomato_Garden_(Unsplash).jpg) |
+| `korb.webp` | Startseite, Einkäufe | [Commons, Healthy Grocery Shopping](https://commons.wikimedia.org/wiki/File:Healthy_Grocery_Shopping_(Unsplash).jpg) |
+| `runde.webp` | Startseite, Café | [Commons, Coffee and Friends](https://commons.wikimedia.org/wiki/File:Coffee_and_Friends_(Unsplash).jpg) |
+| `milchkaffee.webp` | Cafés | [Commons, Making a latte](https://commons.wikimedia.org/wiki/File:Making_a_latte_(Unsplash).jpg) |
+| `kleiderstange.webp` | Läden | [Commons, Hangers in a clothes store](https://commons.wikimedia.org/wiki/File:Hangers_in_a_clothes_store_(Unsplash).jpg) |
+| `vorrat.webp` | Nutzer | [WordPress 114632348e](https://wordpress.org/photos/photo/114632348e/) |

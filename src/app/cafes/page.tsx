@@ -29,11 +29,11 @@ export default function Cafes() {
       <section aria-labelledby="ablauf" className="wiese riss-oben riss-unten">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
           <Foto
-              src="/fotos/cafe.webp"
-              breite={1200}
-              hoehe={800}
-              alt="Eine Tasse Cappuccino auf einem roten Holztisch vor einem Café"
-              ausschnitt="aspect-3/2 object-right lg:aspect-4/5"
+              src="/fotos/milchkaffee.webp"
+              breite={1920}
+              hoehe={1280}
+              alt="Milch wird in eine Tasse Kaffee gegossen"
+              ausschnitt="aspect-3/2 object-[40%_50%] lg:aspect-4/5"
               neigung="self-center lg:-rotate-2"
             />
           <div className="self-center">
