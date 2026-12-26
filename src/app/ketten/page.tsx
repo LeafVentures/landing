@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AnfrageAbschnitt } from "@/features/anfrage";
-import { Auftakt, Hinweis } from "@/shared/gestaltung";
+import { Auftakt, Hinweis, Titel } from "@/shared/gestaltung";
 import { marke } from "@/shared/marke";
 
 export const metadata: Metadata = {
@@ -19,25 +19,26 @@ export default function Ketten() {
   return (
     <>
       <Auftakt
-        titel="Grüne Einkäufe belohnen. Gemeinsam planen."
+        titel="Grüne Einkäufe belohnen."
+        betont="Gemeinsam planen."
         text="Ein fertiges Produkt für Ketten haben wir noch nicht. Wir möchten es mit euch entwickeln und beginnen mit einem Gespräch."
         knopf="Gespräch anfragen"
       >
-        <div className="rounded-2xl bg-gruen p-6 text-white sm:p-8">
-          <h2 className="text-2xl">In Kürze zum Weitergeben</h2>
+        <div className="tinte bogen px-8 py-10 sm:px-10 sm:py-12 lg:rotate-1">
+          <h2 className="text-xl sm:text-2xl">In Kürze zum Weitergeben</h2>
           <ul className="mt-5 grid gap-4 text-lg">
-            <li className="border-t border-white/40 pt-4">{marke.name} will Menschen belohnen, die grüne Produkte kaufen.</li>
-            <li className="border-t border-white/40 pt-4">Wir beginnen mit Cafés und kleinen Läden.</li>
-            <li className="border-t border-white/40 pt-4">Eine Zusammenarbeit mit Ketten ist geplant. Den Weg dahin legen wir gemeinsam fest.</li>
+            <li className="border-t border-rand pt-4">{marke.name} will Menschen belohnen, die grüne Produkte kaufen.</li>
+            <li className="border-t border-rand pt-4">Wir beginnen mit Cafés und kleinen Läden.</li>
+            <li className="border-t border-rand pt-4">Eine Zusammenarbeit mit Ketten ist geplant. Den Weg dahin legen wir gemeinsam fest.</li>
           </ul>
         </div>
       </Auftakt>
 
-      <section aria-labelledby="idee" className="border-y border-linie bg-flaeche">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <section aria-labelledby="idee" className="tinte riss-oben riss-unten">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
-            <h2 id="idee" className="text-3xl sm:text-5xl">
-              Die Idee
+            <h2 id="idee" className="titel-2">
+              <Titel text="Die" betont="Idee" />
             </h2>
             <p className="mt-4">
               <Hinweis art="Geplant" />
@@ -54,13 +55,13 @@ export default function Ketten() {
       </section>
 
       <section aria-labelledby="themen" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-        <h2 id="themen" className="text-3xl sm:text-5xl">
+        <h2 id="themen" className="titel-2">
           Worüber wir sprechen möchten
         </h2>
         <dl className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
           {themen.map(({ titel, text }) => (
             <div key={titel}>
-              <dt className="font-display text-2xl font-bold">{titel}</dt>
+              <dt className="font-display text-xl font-extrabold [font-stretch:114%] sm:text-2xl">{titel}</dt>
               <dd className="mt-1.5 max-w-prose text-lg text-text-leise">{text}</dd>
             </div>
           ))}

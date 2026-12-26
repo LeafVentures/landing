@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { knopf } from "@/shared/gestaltung/knopf";
 import { aufDieWarteliste, type Stand } from "./aktion";
 import { einwilligung } from "./einwilligung";
 
@@ -23,8 +24,8 @@ export function WartelisteFormular() {
 
   if (stand.gesendet) {
     return (
-      <div className="border-t-4 border-gruen pt-6">
-        <h3 ref={danke} tabIndex={-1} className="text-3xl">
+      <div className="border-t-4 border-gruen-hell pt-6">
+        <h3 ref={danke} tabIndex={-1} className="text-2xl sm:text-3xl">
           Schau in dein Postfach.
         </h3>
         <p className="mt-3 text-lg text-text-leise">
@@ -67,7 +68,7 @@ export function WartelisteFormular() {
               defaultValue={stand.angaben?.[feld]}
               aria-invalid={fehler ? true : undefined}
               aria-describedby={fehler ? `${feld}-fehler` : undefined}
-              className="mt-1.5 block h-12 w-full rounded-md border border-rand bg-flaeche px-3.5 text-base aria-invalid:border-2 aria-invalid:border-fehler"
+              className="mt-1.5 block h-12 w-full border-2 border-rand bg-flaeche px-3.5 text-base aria-invalid:border-fehler"
             />
             {fehler && (
               <p id={`${feld}-fehler`} className="mt-1.5 font-medium text-fehler">
@@ -96,7 +97,7 @@ export function WartelisteFormular() {
       <button
         type="submit"
         disabled={laeuft}
-        className="h-13 rounded-md bg-gruen px-7 text-lg font-bold text-white transition-colors hover:bg-text disabled:opacity-70 sm:col-span-2 sm:justify-self-start"
+        className={`${knopf} sm:col-span-2 sm:justify-self-start`}
       >
         {laeuft ? "Wird gesendet …" : "Auf die Warteliste"}
       </button>

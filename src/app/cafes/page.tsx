@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { AnfrageAbschnitt } from "@/features/anfrage";
 import { Stempelkarte } from "@/features/stempelkarte";
-import { Auftakt, Hinweis, Schritte } from "@/shared/gestaltung";
+import { Auftakt, Foto, Hinweis, Schritte, Titel } from "@/shared/gestaltung";
 
 export const metadata: Metadata = {
   title: "Digitale Stempelkarte für Cafés und Gastro",
@@ -19,29 +18,27 @@ export default function Cafes() {
   return (
     <>
       <Auftakt
-        titel="Aus Gästen werden Stammgäste."
+        titel="Aus Gästen werden"
+        betont="Stammgäste."
         text="Mit einer digitalen Stempelkarte für dein Café, deine Bar oder dein Restaurant. Die Belohnung bestimmst du. Zum Start kostenlos."
         knopf="Anfrage schreiben"
       >
         <Stempelkarte />
       </Auftakt>
 
-      <section aria-labelledby="ablauf" className="border-y border-linie bg-flaeche">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-          <figure>
-            <Image
+      <section aria-labelledby="ablauf" className="tinte riss-oben riss-unten">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+          <Foto
               src="/fotos/cafe.webp"
-              width={1200}
-              height={800}
+              breite={1200}
+              hoehe={800}
               alt="Eine Tasse Cappuccino auf einem roten Holztisch vor einem Café"
-              sizes="(min-width: 1024px) 28rem, 100vw"
-              className="aspect-3/2 w-full rounded-2xl object-cover object-right lg:aspect-4/5"
+              ausschnitt="aspect-3/2 object-right lg:aspect-4/5"
+              neigung="self-center lg:-rotate-2"
             />
-            <figcaption className="mt-2 text-sm text-text-leise">Symbolfoto</figcaption>
-          </figure>
           <div className="self-center">
-            <h2 id="ablauf" className="text-3xl sm:text-5xl">
-              So läuft die Stempelkarte
+            <h2 id="ablauf" className="titel-2">
+              <Titel text="So läuft die" betont="Stempelkarte" />
             </h2>
             <p className="mt-4">
               <Hinweis art="Bald verfügbar" />
@@ -52,12 +49,12 @@ export default function Cafes() {
       </section>
 
       <section aria-labelledby="ausblick" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-        <h2 id="ausblick" className="text-3xl sm:text-5xl">
+        <h2 id="ausblick" className="titel-2">
           Was danach kommt
         </h2>
         <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-16">
           <div>
-            <h3 className="text-2xl">Leaves</h3>
+            <h3 className="text-xl sm:text-2xl">Leaves</h3>
             <p className="mt-2">
               <Hinweis art="Geplant" />
             </p>
@@ -67,7 +64,7 @@ export default function Cafes() {
             </p>
           </div>
           <div>
-            <h3 className="text-2xl">Ein Konto für alle Läden</h3>
+            <h3 className="text-xl sm:text-2xl">Ein Konto für alle Läden</h3>
             <p className="mt-2">
               <Hinweis art="Geplant" />
             </p>

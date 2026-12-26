@@ -1,7 +1,11 @@
 export { Auftakt } from "./auftakt";
+export { Einstieg } from "./einstieg";
+export { Foto } from "./foto";
 export { Fuss } from "./fuss";
 export { Hinweis } from "./hinweis";
+export { knopf, knopfZwei } from "./knopf";
 export { Kopf } from "./kopf";
-export { Ladenfront } from "./ladenfront";
-export { knopf, Meldeseite } from "./meldeseite";
+export { Meldeseite } from "./meldeseite";
 export { Schritte } from "./schritte";
+export { Titel } from "./titel";
+export { Zeichnung } from "./zeichnung";

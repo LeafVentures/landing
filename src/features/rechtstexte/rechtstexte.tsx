@@ -53,7 +53,7 @@ export async function RechtstextSeite({ name }: { name: RechtstextName }) {
   const html = await readFile(path.join(process.cwd(), "src/features/rechtstexte/texte", `${datei}.html`), "utf8");
   return (
     <article lang={sprache} className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-3xl font-bold tracking-tight wrap-break-word hyphens-auto text-gruen sm:text-4xl">{ueberschrift}</h1>
+      <h1 className="text-[1.6rem] wrap-break-word hyphens-auto [font-stretch:108%] sm:text-4xl">{ueberschrift}</h1>
       <div className={stil.text} dangerouslySetInnerHTML={{ __html: html }} />
     </article>
   );

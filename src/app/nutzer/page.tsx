@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { WartelisteFormular } from "@/features/warteliste";
 import { einkaeufe } from "@/shared/einkaeufe";
-import { Auftakt, Hinweis } from "@/shared/gestaltung";
+import { Auftakt, Foto, Hinweis, Titel, Zeichnung } from "@/shared/gestaltung";
 import { marke } from "@/shared/marke";
 
 export const metadata: Metadata = {
@@ -14,37 +13,36 @@ export default function Nutzer() {
   return (
     <>
       <Auftakt
-        titel="Dein grüner Einkauf zahlt sich aus."
+        titel="Dein grüner Einkauf"
+        betont="zahlt sich aus."
         text="Kauf dort ein, wo es grüne Produkte gibt, und werde dafür belohnt. Trag dich ein, dann erfährst du als Erstes vom Start."
         knopf="Zur Warteliste"
         ziel="#warteliste"
       >
-        <figure>
-          <Image
-            src="/fotos/markt.webp"
-            width={1024}
-            height={683}
-            alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
-            preload
-            sizes="(min-width: 1024px) 28rem, 100vw"
-            className="aspect-4/3 w-full rounded-2xl object-cover"
-          />
-          <figcaption className="mt-2 text-sm text-text-leise">Symbolfoto</figcaption>
-        </figure>
+        <Foto
+          src="/fotos/markt.webp"
+          breite={1024}
+          hoehe={683}
+          alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
+          preload
+          ausschnitt="aspect-4/3 lg:aspect-square"
+          neigung="lg:rotate-2"
+        />
       </Auftakt>
 
-      <section aria-labelledby="einkaeufe" className="border-y border-linie bg-flaeche">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <h2 id="einkaeufe" className="text-3xl sm:text-5xl">
-            Welche Einkäufe belohnt werden
+      <section aria-labelledby="einkaeufe" className="tinte riss-oben riss-unten">
+        <div className="mx-auto max-w-6xl px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8">
+          <h2 id="einkaeufe" className="titel-2">
+            <Titel text="Welche Einkäufe" betont="belohnt werden" />
           </h2>
           <p className="mt-4 max-w-prose text-lg text-text-leise">
             Zum Beispiel diese. Welche Produkte zählen, siehst du später in jedem Laden, der mitmacht.
           </p>
           <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
-            {einkaeufe.map(({ titel, text }) => (
+            {einkaeufe.map(({ titel, text, motiv }) => (
               <li key={titel}>
-                <h3 className="text-2xl">{titel}</h3>
+                <Zeichnung motiv={motiv} className="w-24" />
+                <h3 className="mt-5 text-xl sm:text-2xl">{titel}</h3>
                 <p className="mt-2 text-lg text-text-leise">{text}</p>
               </li>
             ))}
@@ -53,7 +51,7 @@ export default function Nutzer() {
       </section>
 
       <section aria-labelledby="ausblick" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-        <h2 id="ausblick" className="text-3xl sm:text-5xl">
+        <h2 id="ausblick" className="titel-2">
           So wirst du belohnt
         </h2>
         <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-12">
@@ -69,10 +67,10 @@ export default function Nutzer() {
         </div>
       </section>
 
-      <section id="warteliste" aria-labelledby="warteliste-titel" className="border-t border-linie bg-flaeche">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <section id="warteliste" aria-labelledby="warteliste-titel" className="mx-auto max-w-6xl px-5 pb-16 sm:px-8 sm:pb-24">
+        <div className="grid gap-8 border-t-2 border-text pt-12 sm:pt-16 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
-            <h2 id="warteliste-titel" className="text-3xl sm:text-5xl">
+            <h2 id="warteliste-titel" className="titel-2">
               Sei beim Start dabei
             </h2>
             <p className="mt-4 max-w-prose text-lg text-text-leise">
@@ -89,7 +87,7 @@ export default function Nutzer() {
 function Baustein({ titel, hinweis, children }: { titel: string; hinweis: "Geplant" | "Bald verfügbar"; children: string }) {
   return (
     <div>
-      <h3 className="text-2xl">{titel}</h3>
+      <h3 className="text-xl sm:text-2xl">{titel}</h3>
       <p className="mt-2">
         <Hinweis art={hinweis} />
       </p>

@@ -1,34 +1,50 @@
 @import "tailwindcss";
-@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/caveat-brush";
 
 @theme {
-  --color-grund: #fbf4e6;
+  /* Papier und Tinte. Beide stehen auch in scripts/material.py: dort entstehen die Bilder dazu. */
+  --color-grund: #f5f5f2;
   --color-flaeche: #ffffff;
-  --color-text: #12261f;
-  --color-text-leise: #4a5a52;
-  --color-linie: #e6dcc6;
+  --color-text: #0b0f0d;
+  --color-text-leise: #434a46;
+  --color-linie: #c9ccc6;
   /* Rand von Eingabefeldern: 3:1 gegen den Grund. */
-  --color-rand: #7a7767;
+  --color-rand: #6d746f;
   --color-fehler: #b3261e;
-  /* `gruen` ist das dunkle Petrol der Flächen und trägt weiße Schrift. `gruen-hell` aus dem Doppel-K nur als Akzent. */
-  --color-gruen: #07483f;
+  /* `gruen` ist das dunkle Grün des Logos und trägt weiße Schrift. `gruen-hell` ist der Stift: Striche und Zeichnungen, nie Schrift. */
+  --color-gruen: #0a7040;
   --color-gruen-hell: #00e676;
-  /* Warmer Gegenpol zum Petrol. Trägt dunkle Schrift, ist selbst keine Schriftfarbe auf hellem Grund. */
-  --color-aprikose: #ffb55e;
-  --font-sans: "Gabarito Variable", ui-sans-serif, sans-serif;
-  --font-display: "Gabarito Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, sans-serif;
+  --font-hand: "Caveat Brush", cursive;
+}
+
+:root {
+  --pinsel: url("../shared/gestaltung/material/pinsel-tinte.webp");
 }
 
 @layer base {
   body {
     @apply bg-grund text-text antialiased;
+    background-image: url("../shared/gestaltung/material/papier.webp");
+    background-size: 512px;
   }
 
   h1,
-  h2,
+  h2 {
+    @apply font-display text-balance uppercase;
+    font-weight: 900;
+    font-stretch: 122%;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+  }
+
   h3 {
-    @apply font-display font-bold text-balance;
-    line-height: 1.1;
+    @apply font-display text-balance;
+    font-weight: 800;
+    font-stretch: 114%;
+    line-height: 1.2;
   }
 
   ::selection {
@@ -47,9 +63,108 @@
   }
 }
 
+@layer components {
+  .titel-1 {
+    font-size: clamp(2.05rem, 0.9rem + 4.6vw, 4.1rem);
+  }
+
+  .titel-2 {
+    font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3rem);
+  }
+
+  /* Dunkler Grund. Dreht die Farben um, darum passen Knöpfe, Linien und Felder darin ohne eigene Klassen. */
+  .tinte {
+    --color-grund: #0b0f0d;
+    --color-text: #f5f5f2;
+    --color-text-leise: #c4cac5;
+    --color-linie: #3b423d;
+    --color-rand: #8d958f;
+    --color-fehler: #ffa399;
+    --pinsel: url("../shared/gestaltung/material/pinsel-papier.webp");
+    color: var(--color-text);
+    background: var(--color-grund) url("../shared/gestaltung/material/tinte.webp") 0 0 / 1024px;
+  }
+
+  .tinte input,
+  .tinte textarea {
+    caret-color: currentColor;
+  }
+
+  /* Der helle Bogen darüber oder darunter ist gerissen und liegt auf der Tinte. */
+  .riss-oben,
+  .riss-unten {
+    --riss: clamp(44px, 5.6vw, 90px);
+    position: relative;
+  }
+
+  .riss-oben::before,
+  .riss-unten::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: var(--riss);
+    background: url("../shared/gestaltung/material/riss.webp") 0 0 / auto 100% repeat-x;
+    pointer-events: none;
+  }
+
+  .riss-oben::before {
+    top: -1px;
+  }
+
+  .riss-unten::after {
+    bottom: -1px;
+    background-position-x: 38vw;
+    transform: scale(-1);
+  }
+
+  footer.riss-oben::before {
+    background-position-x: 61vw;
+  }
+
+  /* Ringsum gerissener Bogen. */
+  .bogen {
+    mask: url("../shared/gestaltung/material/abzug.webp") 0 0 / 100% 100% no-repeat;
+  }
+
+  /* Hervorgehobener Teil einer Überschrift; über mehrere Zeilen bekommt jede ihren eigenen Strich. */
+  .pinsel {
+    padding: 0.21em 0.52em 0.13em 0.42em;
+    margin-inline: -0.28em -0.4em;
+    color: var(--color-grund);
+    background: var(--pinsel) 0 0 / 100% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Fährt beim Überfahren und Ansteuern über den Titel eines Einstiegs. */
+  .pinsel-bereit {
+    padding: 0.21em 0.52em 0.13em 0.42em;
+    margin-inline-start: -0.42em;
+    background: var(--pinsel) 0 0 / 0% 100% no-repeat;
+    transition:
+      background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.12s;
+  }
+
+  :is(a:hover, a:focus-visible) .pinsel-bereit {
+    color: var(--color-grund);
+    background-size: 100% 100%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .stempel {
     animation: stempeln 0.5s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .pinsel-zieht {
+    animation: ziehen 0.7s 0.25s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinsel-bereit {
+    transition: none;
   }
 }
 
@@ -57,5 +172,17 @@
   from {
     opacity: 0;
     transform: scale(2.2) rotate(14deg);
+  }
+}
+
+/* Die Schrift steht von Anfang an da und wird hell, sobald der Strich unter ihr liegt. */
+@keyframes ziehen {
+  from {
+    color: var(--color-text);
+    background-size: 0% 100%;
+  }
+
+  45% {
+    color: var(--color-text);
   }
 }

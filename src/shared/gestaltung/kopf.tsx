@@ -5,18 +5,18 @@ import { marke } from "@/shared/marke";
 
 export function Kopf() {
   return (
-    <header className="bg-grund">
+    <header className="tinte riss-unten pb-[clamp(28px,4vw,60px)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-3 font-display text-xl font-bold">
+        <Link href="/" className="flex items-center gap-3 font-display text-xl font-extrabold [font-stretch:112%]">
           {/* Der Name steht daneben, darum ist das Logo für Screenreader leer. */}
           <Image src={marke.logo.src} width={marke.logo.breite} height={marke.logo.hoehe} alt="" unoptimized loading="eager" className="h-9 w-auto" />
           {marke.name}
         </Link>
         <nav aria-label="Hauptmenü">
-          <ul className="flex flex-wrap gap-x-6">
+          <ul className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {einstiege().map((gruppe) => (
               <li key={gruppe.adresse}>
-                <Link href={gruppe.adresse} className="inline-block py-2 font-medium underline-offset-6 hover:text-gruen hover:underline">
+                <Link href={gruppe.adresse} className="inline-block py-2 font-semibold decoration-gruen-hell decoration-3 underline-offset-6 hover:underline">
                   {gruppe.titel}
                 </Link>
               </li>
