@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { einkaeufe } from "@/shared/einkaeufe";
-import { Hinweis, Ladenfront } from "@/shared/gestaltung";
+import { Ladenfront } from "@/shared/gestaltung";
 import { einstiege } from "@/shared/gruppen";
 import { marke } from "@/shared/marke";
 
@@ -74,14 +74,6 @@ export default function Startseite() {
             <figcaption className="mt-2 text-sm text-text-leise">Symbolfoto</figcaption>
           </figure>
         </div>
-        <div className="mt-14 grid gap-x-8 gap-y-5 border-t border-linie pt-10 md:grid-cols-3">
-          <h2 className="text-2xl sm:text-3xl">Woran wir bauen</h2>
-          <ul className="grid gap-3 text-lg md:col-span-2">
-            <Baustein hinweis="Bald verfügbar">Die App</Baustein>
-            <Baustein hinweis="Geplant">Leaves sammeln, wenn du grün einkaufst</Baustein>
-            <Baustein hinweis="Geplant">Ein Konto für alle Läden</Baustein>
-          </ul>
-        </div>
       </section>
 
       <section aria-labelledby="cafe" className="grid bg-aprikose lg:grid-cols-2">
@@ -122,13 +114,5 @@ export default function Startseite() {
         </ul>
       </section>
     </>
-  );
-}
-
-function Baustein({ hinweis, children }: { hinweis: "Geplant" | "Bald verfügbar"; children: string }) {
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      {children} <Hinweis art={hinweis} />
-    </li>
   );
 }
