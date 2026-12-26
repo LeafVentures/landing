@@ -1,6 +1,6 @@
 """Erzeugt Papier, Tinte, Risskanten und Pinselstrich der Gestaltung unter `src/shared/gestaltung/material/`.
 
-Eigene, gerechnete Bilder ohne fremde Vorlage. Farben wie `grund` in `src/app/globals.css`; aendert sich eine, hier mitziehen.
+Eigene, gerechnete Bilder ohne fremde Vorlage. Die drei Farben stehen auch in `src/app/globals.css` (`grund` je Untergrund); aendert sich eine, hier mitziehen.
 Aufruf: python3 scripts/material.py (braucht numpy und Pillow)
 """
 
@@ -10,8 +10,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ZIEL = Path(__file__).parent.parent / "src/shared/gestaltung/material"
-PAPIER = np.array([245, 245, 242])
-TINTE = np.array([11, 15, 13])
+PAPIER = np.array([246, 246, 240])
+TINTE = np.array([14, 84, 49])
+WIESE = np.array([207, 227, 180])
 zufall = np.random.default_rng(7)
 
 
@@ -40,10 +41,29 @@ def speichern(name, farbe, deckung=None, halb=False, **optionen):
     print(name, (ZIEL / name).stat().st_size // 1024, "KB")
 
 
+def recyclingpapier(name, grund, fasern):
+    """Heller Bogen mit Fasern. Sie bleiben blass, denn darauf steht kleine Schrift."""
+    n = 1024
+    bild = Image.new("RGB", (n, n), tuple(int(wert) for wert in grund))
+    stift = ImageDraw.Draw(bild)
+    for _ in range(340):
+        x, y = zufall.integers(0, n, 2)
+        richtung, laenge = zufall.uniform(0, 2 * np.pi), zufall.uniform(3, 14)
+        farbe = tuple(int(wert) for wert in fasern[zufall.integers(0, len(fasern))])
+        for dx in (-n, 0, n):
+            for dy in (-n, 0, n):
+                von = (x + dx, y + dy)
+                stift.line([von, (von[0] + np.cos(richtung) * laenge, von[1] + np.sin(richtung) * laenge)], fill=farbe)
+    ton = (rauschen(n, n, 1.5, 1.5) - 0.5) * 5 + (rauschen(n, n, 5, 14) - 0.5) * 3
+    speichern(name, np.asarray(bild).astype(float) + ton[..., None], quality=82)
+
+
 def papier():
-    n = 512
-    ton = (rauschen(n, n, 1.5, 1.5) - 0.5) * 5 + (rauschen(n, n, 5, 14) - 0.5) * 3.5 + (rauschen(n, n, 60, 60) - 0.5) * 2
-    speichern("papier.webp", PAPIER + ton[..., None], quality=92)
+    recyclingpapier("papier.webp", PAPIER, np.array([[208, 214, 188], [196, 210, 184], [220, 212, 192], [226, 224, 210]]))
+
+
+def wiese():
+    recyclingpapier("wiese.webp", WIESE, np.array([[184, 209, 152], [190, 214, 160], [222, 237, 200], [230, 240, 212]]))
 
 
 def tinte():
@@ -58,7 +78,7 @@ def tinte():
                 stift.line([(x + dx, y + dy), (x + dx + laenge * neigung, y + dy + laenge)], fill=int(zufall.integers(60, 200)))
     abrieb = np.asarray(kratzer) / 255 * (rauschen(n, n, 7, 3) > 0.25)
     staub = np.clip((rauschen(n, n, 3, 2) - 0.985) * 60, 0, 1) * (rauschen(n, n, 120, 90) > 0.6)
-    ton = abrieb * 72 + staub * 60 + (rauschen(n, n, 2, 2) - 0.5) * 5
+    ton = abrieb * 30 + staub * 40 + (rauschen(n, n, 2, 2) - 0.5) * 5
     speichern("tinte.webp", TINTE + ton[..., None], quality=75)
 
 
@@ -104,5 +124,5 @@ def pinsel():
         speichern(name, farbe + ton, deckung, halb=True, quality=60, alpha_quality=80)
 
 
-for mache in (papier, tinte, riss, abzug, pinsel):
+for mache in (papier, wiese, tinte, riss, abzug, pinsel):
     mache()

@@ -25,7 +25,7 @@ export default function Marken() {
         <Regal />
       </Auftakt>
 
-      <section aria-labelledby="ablauf" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="ablauf" className="wiese riss-oben riss-unten">
         <div className="mx-auto grid max-w-6xl gap-x-16 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <h2 id="ablauf" className="titel-2">

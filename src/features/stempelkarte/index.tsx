@@ -12,7 +12,7 @@ export function Stempelkarte() {
     <div
       role="img"
       aria-label="Beispiel einer digitalen Stempelkarte auf dem Handy: einige Felder sind gestempelt, am Ende wartet die Belohnung."
-      className="mx-auto w-full max-w-72 rounded-[2.75rem] bg-text p-2.5 text-text shadow-[0_30px_50px_-20px_rgb(11_15_13/0.6)]"
+      className="mx-auto w-full max-w-72 rounded-[2.75rem] bg-text p-2.5 text-text shadow-[0_30px_50px_-20px_rgb(14_84_49/0.55)]"
     >
       <div className="rounded-[2.2rem] bg-flaeche px-4 pt-3 pb-6">
         <div className="mx-auto h-1.5 w-16 rounded-full bg-linie" />

@@ -34,7 +34,7 @@ export default function Ketten() {
         </div>
       </Auftakt>
 
-      <section aria-labelledby="idee" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="idee" className="wiese riss-oben riss-unten">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
             <h2 id="idee" className="titel-2">

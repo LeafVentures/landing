@@ -41,7 +41,7 @@ export default function Startseite() {
         />
       </section>
 
-      <section aria-labelledby="einkaeufe" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="einkaeufe" className="wiese riss-oben riss-unten">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1.45fr_1fr] lg:gap-16">
           <div>
             <h2 id="einkaeufe" className="titel-2">
@@ -88,13 +88,13 @@ export default function Startseite() {
         <div className="tinte bogen grid lg:grid-cols-[1fr_1.15fr]">
           <figure className="relative min-h-80 lg:min-h-[34rem]">
             <Image
-              src="/fotos/filterkaffee.webp"
+              src="/fotos/theke.webp"
               fill
-              alt="Eine Person gießt mit einer Kupferkanne Filterkaffee auf"
+              alt="Eine Tasse und ein Topf mit Blumen auf einer Holztheke"
               sizes="(min-width: 1024px) 38rem, 100vw"
-              className="object-cover"
+              className="object-cover object-[8%_50%]"
             />
-            <figcaption className="absolute bottom-6 left-8 font-hand text-xl">Symbolfoto</figcaption>
+            <figcaption className="absolute top-7 left-8 font-hand text-xl text-grund">Symbolfoto</figcaption>
           </figure>
           <div className="self-center px-7 pt-10 pb-14 sm:px-12 lg:px-14">
             <h2 id="cafe" className="titel-2">

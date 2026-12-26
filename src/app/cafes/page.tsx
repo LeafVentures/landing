@@ -26,7 +26,7 @@ export default function Cafes() {
         <Stempelkarte />
       </Auftakt>
 
-      <section aria-labelledby="ablauf" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="ablauf" className="wiese riss-oben riss-unten">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
           <Foto
               src="/fotos/cafe.webp"

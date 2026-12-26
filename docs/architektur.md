@@ -7,8 +7,8 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 | `src/shared/marke/` | Name, Logo, Domain, Kontaktadresse |
 | `src/shared/gruppen/` | Zentrale Liste der fünf Gruppen. `einstiege()` liefert die sichtbaren nach Position; Startseite und Menü lesen daraus. Neue Unterseite: `fertig: true` |
 | `src/shared/einkaeufe/` | Beispiele für belohnte Einkäufe; Startseite und Unterseite für Nutzer lesen daraus |
-| `src/shared/gestaltung/` | Papier und Tinte: dunkle Abschnitte tragen in `globals.css` die Klasse `tinte`, sie dreht alle Farben um; `riss-oben` und `riss-unten` setzen die Risskanten, `bogen` reißt ringsum. `Titel` setzt das Ende einer Überschrift auf den Pinselstrich, `Foto` zeigt Symbolfotos als Abzug. Kopf- und Fußbereich, `Auftakt` und `Schritte` für Unterseiten, `Einstieg` für die Einstiege der Startseite, `Hinweis` für „Geplant“ und „Bald verfügbar“, `Meldeseite` für kurze Seiten hinter Links aus E-Mails |
-| `src/shared/gestaltung/material/` | Bilder für Papier, Tinte, Risskanten und Pinselstrich; erzeugt von `scripts/material.py` |
+| `src/shared/gestaltung/` | Recyclingpapier und Tannengrün: dunkle Flächen tragen die Klasse `tinte`, sie dreht alle Farben um; helle Farbabschnitte tragen `wiese` (beide in `globals.css`); `riss-oben` und `riss-unten` setzen die Risskanten, `bogen` reißt ringsum. `Titel` setzt das Ende einer Überschrift auf den Pinselstrich, `Foto` zeigt Symbolfotos als Abzug. Kopf- und Fußbereich, `Auftakt` und `Schritte` für Unterseiten, `Einstieg` für die Einstiege der Startseite, `Hinweis` für „Geplant“ und „Bald verfügbar“, `Meldeseite` für kurze Seiten hinter Links aus E-Mails |
+| `src/shared/gestaltung/material/` | Bilder für Papier, Wiese, Tinte, Risskanten und Pinselstrich; erzeugt von `scripts/material.py` |
 | `src/shared/wiki/` | API des internen Wikis (Verträge: Anfragen KLI-19, Warteliste und Newsletter KLI-22). `sendeAnWiki(pfad, daten)` wirft, wenn es die Daten nicht annimmt; `frageWiki` liefert die Antwort und wiederholt einmal |
 | `src/shared/mail/` | `sendeMail({ an, betreff, text, antwortAn })`, Absender ist die Kontaktadresse; wirft, wenn der Versand scheitert |
 | `src/features/anfrage/` | Formulare Laden und Gespräch, je Gruppe nach `formularart`: prüfen, ans Wiki schicken, dann E-Mail an die Kontaktadresse. Fällt eins aus, steht der Grund im Log; ohne Wiki trägt die E-Mail einen Hinweis. Fällt beides aus, sieht der Absender einen Fehler |
@@ -49,4 +49,4 @@ Symbolfotos unter `public/fotos/`, alle CC0:
 | `markt.webp` | [rawpixel 5913183](https://www.rawpixel.com/image/5913183/photo-image-public-domain-wooden-free) |
 | `cafe.webp` | [rawpixel 6038978](https://www.rawpixel.com/image/6038978/photo-image-public-domain-wooden-glass) |
 | `tasse.webp` | [StockSnap 4DW84GDZ41](https://stocksnap.io/photo/coffee-hot-4DW84GDZ41) |
-| `filterkaffee.webp` | [StockSnap 6B1SUAYDO1](https://stocksnap.io/photo/barista-pourover-6B1SUAYDO1) |
+| `theke.webp` | [rawpixel 5967554](https://www.rawpixel.com/image/5967554/cafe-window-and-cup) |

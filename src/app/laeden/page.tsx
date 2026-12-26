@@ -42,7 +42,7 @@ export default function Laeden() {
         />
       </Auftakt>
 
-      <section aria-labelledby="beispiele" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="beispiele" className="wiese riss-oben riss-unten">
         <div className="mx-auto max-w-6xl px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8">
           <h2 id="beispiele" className="titel-2">
             <Titel text="Ist dein Laden" betont="dabei?" />

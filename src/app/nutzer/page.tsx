@@ -30,7 +30,7 @@ export default function Nutzer() {
         />
       </Auftakt>
 
-      <section aria-labelledby="einkaeufe" className="tinte riss-oben riss-unten">
+      <section aria-labelledby="einkaeufe" className="wiese riss-oben riss-unten">
         <div className="mx-auto max-w-6xl px-5 py-[calc(var(--riss)+3.5rem)] sm:px-8">
           <h2 id="einkaeufe" className="titel-2">
             <Titel text="Welche Einkäufe" betont="belohnt werden" />
