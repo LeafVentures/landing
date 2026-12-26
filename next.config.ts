@@ -9,9 +9,19 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // 301 wie auf der bisherigen Seite; `permanent: true` wäre 308.
   redirects: async () => [{ source: "/datenschutz/app", destination: "/datenschutz", statusCode: 301 }],
+  // `next dev` schreibt sonst jede Adresse samt Token ins Terminal; `next start` protokolliert keine Anfragen.
+  logging: { incomingRequests: { ignore: [/^\/auth\/callback/] } },
   // Die Datei hat keine Endung; Apple erwartet JSON.
   headers: async () => [
     { source: "/.well-known/apple-app-site-association", headers: [{ key: "Content-Type", value: "application/json" }] },
+    // Die Adresse trägt Tokens aus Auth-Mails. Als Kopfzeile gilt `no-referrer` schon für die ersten Dateien, die die Seite lädt.
+    {
+      source: "/auth/callback",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Cache-Control", value: "no-store" },
+      ],
+    },
   ],
 };
 

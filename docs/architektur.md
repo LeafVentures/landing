@@ -14,6 +14,7 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 | `src/shared/double-opt-in/` | Ablauf für Warteliste und Newsletter: `meldeAn` meldet die Adresse beim Wiki an und verschickt die E-Mail, `Bestaetigungsseite` liest den Link, `loeseEin` löst ihn ein |
 | `src/features/warteliste/` | Warteliste: Formular, Texte der E-Mails, `einwilligung.ts` mit Wortlaut und Version |
 | `src/features/newsletter/` | Newsletter: Formular im Fußbereich jeder Seite, Texte der E-Mails, eigene `einwilligung.ts`, Abmelden unter `/newsletter/abmelden` |
+| `src/features/anmeldelink/` | Seite `/auth/callback` für Links aus Auth-Mails der App, wenn die App fehlt: erkennt im Browser die Art des Links und öffnet die App über ihr Schema. Ein Inline-Skript nimmt Tokens aus der Adresse, bevor Next startet; sonst schickt Next sie bei Server Actions mit |
 | `src/features/stempelkarte/` | Schaubild der Stempelkarte |
 | `src/features/rechtstexte/` | Impressum, Datenschutz, Nutzungsbedingungen, Konto löschen, Hilfe; Texte als HTML unter `texte/` |
 | `public/.well-known/` | App-Link-Dateien für iOS und Android |
