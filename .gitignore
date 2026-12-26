@@ -1,15 +1,22 @@
-node_modules
-dist
-.output
-.tanstack
-.vercel
 .env
 .env.*
-*.log
-.pglite
-.grok
-screenshots
-artifacts
+!.env.example
+*.key
+*.pem
+node_modules/
+dist/
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
+/daten
 
-# Impeccable design screenshots
-.impeccable/
+# Next.js, Playwright
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

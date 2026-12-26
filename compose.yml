@@ -1,0 +1,26 @@
+# Postfach und Test-Empfänger für Dev (`npm run dienste`) und Tests (`scripts/e2e.sh`).
+# HABIT_IP setzen die Skripte: die Dienste lauschen nur dort, nicht auf allen Schnittstellen.
+services:
+  postfach:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "${HABIT_IP:?Start nur über npm run dienste}:${SMTP_PORT:-1040}:1025"
+      - "${HABIT_IP}:${POSTFACH_PORT:-8040}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      retries: 60
+
+  # Steht für das interne Wiki. Hält Anfragen nur im Arbeitsspeicher.
+  wiki:
+    image: node:22-alpine
+    command: ["node", "/test-wiki.mjs"]
+    init: true
+    environment:
+      WEBSEITE_API_TOKEN: test
+    volumes: ["./tests/e2e/test-wiki.mjs:/test-wiki.mjs:ro"]
+    ports: ["${HABIT_IP}:${WIKI_PORT:-8041}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/empfangen"]
+      interval: 1s
+      retries: 60
