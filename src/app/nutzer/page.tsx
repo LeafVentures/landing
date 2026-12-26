@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { WartelisteFormular } from "@/features/warteliste";
+import { einkaeufe } from "@/shared/einkaeufe";
 import { Auftakt, Hinweis } from "@/shared/gestaltung";
 import { marke } from "@/shared/marke";
 
@@ -8,12 +9,6 @@ export const metadata: Metadata = {
   title: "Grün einkaufen und dafür belohnt werden",
   description: `${marke.name} belohnt grüne Einkäufe im Café und im Laden um die Ecke. Trag dich auf die Warteliste ein und erfahre vom Start.`,
 };
-
-const einkaeufe = [
-  { titel: "Im Café", text: "Der Haferdrink im Kaffee, das pflanzliche Gericht oder der Becher, den du zurückbringst." },
-  { titel: "Beim Lebensmittelkauf", text: "Bio, aus der Region oder ohne Verpackung." },
-  { titel: "Im Laden um die Ecke", text: "Gebraucht statt neu, repariert statt weggeworfen oder zum Nachfüllen." },
-];
 
 export default function Nutzer() {
   return (

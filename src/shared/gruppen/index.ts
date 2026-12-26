@@ -14,7 +14,7 @@ export const gruppen: Gruppe[] = [
   {
     adresse: "/cafes",
     titel: "Cafés und Gastro",
-    kurztext: "Gewinne Stammgäste mit einer digitalen Stempelkarte. Die Belohnung bestimmst du.",
+    kurztext: "Mach Gäste zu Stammgästen. Die Belohnung bestimmst du.",
     formularart: "laden",
     position: 1,
     fertig: true,

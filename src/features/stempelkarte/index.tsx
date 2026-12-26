@@ -31,18 +31,6 @@ export function Stempelkarte() {
   );
 }
 
-/** Kurze Reihe aus vier Stempeln und der Belohnung; zeigt neben einem Schritt, wie voll die Karte ist. */
-export function Stempelreihe({ gestempelt }: { gestempelt: 1 | 3 | 4 }) {
-  return (
-    <div aria-hidden="true" className="grid max-w-80 grid-cols-5 gap-2 rounded-full bg-gruen p-2.5">
-      {Array.from({ length: 4 }, (_, feld) => (
-        <Feld key={feld} gestempelt={feld < gestempelt} drehung={drehung[feld]} />
-      ))}
-      <Belohnung erreicht={gestempelt === 4} />
-    </div>
-  );
-}
-
 function Feld({ gestempelt, drehung, neu }: { gestempelt: boolean; drehung?: string; neu?: boolean }) {
   if (!gestempelt) return <div className="aspect-square rounded-full border-2 border-dashed border-white/50" />;
   return (
@@ -61,11 +49,9 @@ function Feld({ gestempelt, drehung, neu }: { gestempelt: boolean; drehung?: str
   );
 }
 
-function Belohnung({ erreicht = false }: { erreicht?: boolean }) {
+function Belohnung() {
   return (
-    <div
-      className={`grid aspect-square place-items-center rounded-full border-2 border-aprikose ${erreicht ? "bg-aprikose text-text" : "text-aprikose"}`}
-    >
+    <div className="grid aspect-square place-items-center rounded-full border-2 border-aprikose text-aprikose">
       <svg viewBox="0 0 24 24" className="w-3/5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.75 2.75 0 0 1 0 5.5H16M8 3v2.5M12 3v2.5" />
       </svg>

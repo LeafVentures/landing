@@ -6,6 +6,7 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 |---|---|
 | `src/shared/marke/` | Name, Logo, Domain, Kontaktadresse |
 | `src/shared/gruppen/` | Zentrale Liste der fünf Gruppen. `einstiege()` liefert die sichtbaren nach Position; Startseite und Menü lesen daraus. Neue Unterseite: `fertig: true` |
+| `src/shared/einkaeufe/` | Beispiele für belohnte Einkäufe; Startseite und Unterseite für Nutzer lesen daraus |
 | `src/shared/gestaltung/` | Kopf- und Fußbereich, `Auftakt` und `Schritte` für Unterseiten, `Ladenfront` für die Einstiege der Startseite, `Hinweis` für „Geplant“ und „Bald verfügbar“, `Meldeseite` für kurze Seiten hinter Links aus E-Mails |
 | `src/shared/wiki/` | API des internen Wikis (Verträge: Anfragen KLI-19, Warteliste und Newsletter KLI-22). `sendeAnWiki(pfad, daten)` wirft, wenn es die Daten nicht annimmt; `frageWiki` liefert die Antwort und wiederholt einmal |
 | `src/shared/mail/` | `sendeMail({ an, betreff, text, antwortAn })`, Absender ist die Kontaktadresse; wirft, wenn der Versand scheitert |
@@ -15,7 +16,7 @@ Next.js (App Router), TypeScript, Tailwind, ohne eigene Datenbank: Gespeichert w
 | `src/features/warteliste/` | Warteliste: Formular, Texte der E-Mails, `einwilligung.ts` mit Wortlaut und Version |
 | `src/features/newsletter/` | Newsletter: Formular im Fußbereich jeder Seite, Texte der E-Mails, eigene `einwilligung.ts`, Abmelden unter `/newsletter/abmelden` |
 | `src/features/anmeldelink/` | Seite `/auth/callback` für Links aus Auth-Mails der App, wenn die App fehlt: erkennt im Browser die Art des Links und öffnet die App über ihr Schema. Ein Inline-Skript nimmt Tokens aus der Adresse, bevor Next startet; sonst schickt Next sie bei Server Actions mit |
-| `src/features/stempelkarte/` | Schaubilder: `Stempelkarte` auf dem Handy, `Stempelreihe` für einzelne Schritte |
+| `src/features/stempelkarte/` | Schaubild der Stempelkarte auf dem Handy |
 | `src/features/rechtstexte/` | Impressum, Datenschutz, Nutzungsbedingungen, Konto löschen, Hilfe; Texte als HTML unter `texte/` |
 | `public/.well-known/` | App-Link-Dateien für iOS und Android |
 | `src/app/api/newsletter/unsubscribe/` | Abmelde-Knopf der Mail-Programme (One-Click nach RFC 8058) für bisherige Newsletter-E-Mails. `POST` meldet ab: 200, auch bei unbekanntem Link; 500, wenn das Wiki ausfällt. `GET` leitet auf `/newsletter/abmelden` weiter |

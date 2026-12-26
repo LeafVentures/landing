@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Stempelkarte, Stempelreihe } from "@/features/stempelkarte";
+import { einkaeufe } from "@/shared/einkaeufe";
 import { Hinweis, Ladenfront } from "@/shared/gestaltung";
 import { einstiege } from "@/shared/gruppen";
 import { marke } from "@/shared/marke";
@@ -9,12 +9,6 @@ import { marke } from "@/shared/marke";
 export const metadata: Metadata = {
   description: `${marke.name} belohnt grüne Einkäufe: im Café, im Laden um die Ecke und später mit einem Konto für alle Läden.`,
 };
-
-const ablauf = [
-  { gestempelt: 1, titel: "Du kaufst ein", text: "In einem Café oder Laden, der mitmacht." },
-  { gestempelt: 3, titel: "Du sammelst Stempel", text: "Die Karte ist auf dem Handy. Sie geht nicht verloren und liegt nicht zu Hause." },
-  { gestempelt: 4, titel: "Du wirst belohnt", text: "Ist die Karte voll, bekommst du die Belohnung, die der Laden festgelegt hat." },
-] as const;
 
 const knopf = "inline-flex min-h-13 items-center rounded-md px-7 py-2 text-lg font-bold transition-colors";
 
@@ -24,12 +18,11 @@ export default function Startseite() {
       <section className="relative bg-gruen text-white">
         <div className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-8 sm:pt-16 lg:flex lg:min-h-[40rem] lg:items-center lg:py-16">
           <div className="lg:w-[46%]">
-            <h1 className="text-5xl sm:text-7xl lg:text-[3.4rem] xl:text-[4rem]">
+            <h1 className="text-5xl sm:text-7xl lg:text-[3.4rem] xl:text-[4.25rem]">
               Grün einkaufen. <span className="sm:block">Belohnt werden.</span>
             </h1>
             <p className="mt-6 max-w-prose text-lg sm:text-xl">
-              {marke.name} verbindet Läden, die grüne Produkte haben, mit Menschen, die danach suchen. Es beginnt mit einer
-              digitalen Stempelkarte.
+              {marke.name} verbindet Läden, die grüne Produkte haben, mit Menschen, die danach suchen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/cafes" className={`${knopf} bg-aprikose text-text hover:bg-white`}>
@@ -41,49 +34,52 @@ export default function Startseite() {
             </div>
           </div>
         </div>
-        <div className="relative lg:static">
-          <figure className="absolute inset-x-0 top-24 bottom-0 lg:top-0 lg:left-auto lg:w-[42%]">
-            <Image
-              src="/fotos/tasse.webp"
-              fill
-              alt="Zwei Hände halten eine Tasse Cappuccino"
-              preload
-              sizes="(min-width: 1024px) 42vw, 100vw"
-              className="object-cover"
-            />
-            <figcaption className="absolute right-0 bottom-0 bg-gruen px-3 py-1 text-sm">Symbolfoto</figcaption>
-          </figure>
-          <div className="relative mx-auto w-64 pb-14 sm:w-72 lg:absolute lg:-bottom-14 lg:left-1/2 lg:pb-0">
-            <Stempelkarte />
-          </div>
-        </div>
+        <figure className="relative aspect-4/3 lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2">
+          <Image
+            src="/fotos/tasse.webp"
+            fill
+            alt="Zwei Hände halten eine Tasse Cappuccino"
+            preload
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
+          <figcaption className="absolute right-0 bottom-0 bg-gruen px-3 py-1 text-sm">Symbolfoto</figcaption>
+        </figure>
       </section>
 
-      <section aria-labelledby="ablauf" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:pt-32">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <h2 id="ablauf" className="text-3xl sm:text-5xl">
-            So läuft die Stempelkarte
-          </h2>
-          <Hinweis art="Bald verfügbar" />
+      <section aria-labelledby="einkaeufe" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+        <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+          <div className="self-center">
+            <h2 id="einkaeufe" className="text-3xl sm:text-5xl">
+              Welche Einkäufe belohnt werden
+            </h2>
+            <ul className="mt-8 divide-y divide-linie">
+              {einkaeufe.map(({ titel, text }) => (
+                <li key={titel} className="py-5">
+                  <h3 className="text-2xl">{titel}</h3>
+                  <p className="mt-1.5 max-w-prose text-lg text-text-leise">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figure>
+            <Image
+              src="/fotos/markt.webp"
+              width={1024}
+              height={683}
+              alt="Knoblauch, Rote Bete, Möhren und Zwiebeln auf Holzkisten"
+              sizes="(min-width: 1024px) 28rem, 100vw"
+              className="aspect-4/3 w-full rounded-2xl object-cover lg:aspect-4/5"
+            />
+            <figcaption className="mt-2 text-sm text-text-leise">Symbolfoto</figcaption>
+          </figure>
         </div>
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
-          {ablauf.map(({ gestempelt, titel, text }) => (
-            <li key={titel}>
-              <Stempelreihe gestempelt={gestempelt} />
-              <h3 className="mt-5 text-2xl">{titel}</h3>
-              <p className="mt-2 max-w-prose text-lg text-text-leise">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-16 grid gap-x-8 gap-y-5 border-t border-linie pt-10 md:grid-cols-3 lg:gap-x-12">
-          <h2 className="text-2xl sm:text-3xl">Was danach kommt</h2>
+        <div className="mt-14 grid gap-x-8 gap-y-5 border-t border-linie pt-10 md:grid-cols-3">
+          <h2 className="text-2xl sm:text-3xl">Woran wir bauen</h2>
           <ul className="grid gap-3 text-lg md:col-span-2">
-            <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              Leaves sammeln, wenn du grün einkaufst <Hinweis art="Geplant" />
-            </li>
-            <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              Ein Konto für alle Läden <Hinweis art="Geplant" />
-            </li>
+            <Baustein hinweis="Bald verfügbar">Die App</Baustein>
+            <Baustein hinweis="Geplant">Leaves sammeln, wenn du grün einkaufst</Baustein>
+            <Baustein hinweis="Geplant">Ein Konto für alle Läden</Baustein>
           </ul>
         </div>
       </section>
@@ -104,8 +100,7 @@ export default function Startseite() {
             Aus Gästen werden Stammgäste.
           </h2>
           <p className="mt-5 text-lg sm:text-xl">
-            Mit einer digitalen Stempelkarte für dein Café, deine Bar oder dein Restaurant. Die Belohnung bestimmst du. Zum
-            Start kostenlos.
+            Belohne deine Gäste, wenn sie wiederkommen. Die Belohnung bestimmst du. Zum Start kostenlos.
           </p>
           <Link href="/cafes#anfrage" className={`${knopf} mt-8 bg-gruen text-white hover:bg-text focus-visible:outline-gruen`}>
             Anfrage schreiben
@@ -127,5 +122,13 @@ export default function Startseite() {
         </ul>
       </section>
     </>
+  );
+}
+
+function Baustein({ hinweis, children }: { hinweis: "Geplant" | "Bald verfügbar"; children: string }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {children} <Hinweis art={hinweis} />
+    </li>
   );
 }
