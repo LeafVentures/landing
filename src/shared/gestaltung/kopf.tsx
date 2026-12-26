@@ -5,7 +5,7 @@ import { marke } from "@/shared/marke";
 
 export function Kopf() {
   return (
-    <header className="border-b border-linie bg-flaeche">
+    <header className="bg-grund">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center gap-3 font-display text-xl font-bold">
           {/* Der Name steht daneben, darum ist das Logo für Screenreader leer. */}

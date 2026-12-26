@@ -2,17 +2,20 @@
 @import "@fontsource-variable/gabarito";
 
 @theme {
-  --color-grund: #f6fbf7;
+  --color-grund: #fbf4e6;
   --color-flaeche: #ffffff;
-  --color-text: #10231a;
-  --color-text-leise: #47594f;
-  --color-linie: #d5e5da;
+  --color-text: #12261f;
+  --color-text-leise: #4a5a52;
+  --color-linie: #e6dcc6;
   /* Rand von Eingabefeldern: 3:1 gegen den Grund. */
-  --color-rand: #6f8478;
+  --color-rand: #7a7767;
   --color-fehler: #b3261e;
-  /* Kräftiges Grün aus dem Doppel-K: `gruen` trägt weiße Schrift, `gruen-hell` nur als Akzent. */
-  --color-gruen: #0a7f45;
+  /* `gruen` ist das dunkle Petrol der Flächen und trägt weiße Schrift. `gruen-hell` aus dem Doppel-K nur als Akzent. */
+  --color-gruen: #07483f;
   --color-gruen-hell: #00e676;
+  /* Warmer Gegenpol zum Petrol. Trägt dunkle Schrift, ist selbst keine Schriftfarbe auf hellem Grund. */
+  --color-aprikose: #ffb55e;
+  --font-sans: "Gabarito Variable", ui-sans-serif, sans-serif;
   --font-display: "Gabarito Variable", ui-sans-serif, sans-serif;
 }
 
