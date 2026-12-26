@@ -8,8 +8,10 @@ export function Kopf() {
     <header className="tinte riss-unten pb-[clamp(28px,4vw,60px)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center gap-3 font-display text-xl font-extrabold [font-stretch:112%]">
-          {/* Der Name steht daneben, darum ist das Logo für Screenreader leer. */}
-          <Image src={marke.logo.src} width={marke.logo.breite} height={marke.logo.hoehe} alt="" unoptimized loading="eager" className="h-9 w-auto" />
+          {/* Auf Papier, weil das dunkle K auf Tannengrün verschwindet. Der Name steht daneben, darum ist das Logo für Screenreader leer. */}
+          <span className="bogen -my-1 -rotate-3 bg-text px-3 py-2">
+            <Image src={marke.logo.src} width={marke.logo.breite} height={marke.logo.hoehe} alt="" unoptimized loading="eager" className="h-10 w-auto" />
+          </span>
           {marke.name}
         </Link>
         <nav aria-label="Hauptmenü">
