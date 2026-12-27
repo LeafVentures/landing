@@ -30,21 +30,18 @@
   disclosed to partners; during an in-store purchase or reward redemption, only your member code or redemption code is
   processed to record the transaction (see Section 5).
 </p>
-<h2>3. Technical Infrastructure and Hosting (Supabase)</h2>
+<h2>3. Technical Infrastructure and Hosting (Hetzner)</h2>
 <p>
-  For our database, user authentication, file storage, and server-side functions (Edge Functions), we use
-  <strong>Supabase</strong> (contracting entity: <strong>Supabase Pte. Ltd.</strong>, 65 Chulia Street #38-02/03, OCBC
-  Centre, Singapore 049513; technical support including via its affiliate <strong>Supabase, Inc.</strong>, USA) as a
-  data processor pursuant to Art. 28 GDPR.
+  For our database, user authentication, file storage, and server-side functions (Edge Functions), we operate the
+  <strong>Supabase</strong> software ourselves on our own server at <strong>Hetzner Online GmbH</strong>, Industriestr.
+  25, 91710 Gunzenhausen, Germany. Hetzner Online GmbH provides this server and acts as our data processor pursuant to
+  Art. 28 GDPR. We do not use Supabase’s cloud services for this.
 </p>
 <ul>
-  <li><strong>Data Location:</strong> EU region <code>eu-central-1</code> (Frankfurt am Main, Germany).</li>
+  <li><strong>Data Location:</strong> Server location Nuremberg, Germany.</li>
   <li>
-    <strong>International Data Transfers:</strong> Application data is stored within the European Union. Because the
-    contracting entity is established in Singapore and access from third countries (in particular Singapore and the USA)
-    cannot be excluded in connection with support, infrastructure operations, or sub-processors, any third-country
-    transfer relies on <strong>EU Standard Contractual Clauses (SCCs)</strong> pursuant to Art. 46(2)(c) GDPR together
-    with a Transfer Impact Assessment (TIA) and supplementary technical and organizational safeguards.
+    <strong>No Third-Country Transfer Through Hosting:</strong> Application data is stored and processed on our server
+    in Germany. This hosting does not involve a transfer to a country outside the EU/EEA.
   </li>
   <li>
     <strong>Server and Gateway Logs:</strong> When your device communicates with our backend APIs, the API gateway logs
@@ -97,7 +94,7 @@
 <h3>4.3 System Emails</h3>
 <p>
   Registration, verification, Magic Link, and password-reset emails are sent via our authentication infrastructure
-  (Supabase Auth together with its configured SMTP/email delivery provider acting as a processor under Art. 28 GDPR).
+  (our self-hosted Supabase Auth together with its configured SMTP/email delivery provider acting as a processor under Art. 28 GDPR).
   Your email address is used solely to deliver these requested transactional messages. Where the email delivery provider
   processes data outside the EEA (e.g., in the USA), such processing is safeguarded under Art. 44 et seq. GDPR (in
   particular EU Standard Contractual Clauses).
@@ -380,9 +377,8 @@
 </p>
 <ol>
   <li>
-    <strong>Supabase Pte. Ltd. (Singapore) / Supabase, Inc. (USA)</strong> (hosting, database, authentication, storage,
-    Edge Functions — Frankfurt am Main, EU data region; third-country safeguards via EU Standard Contractual Clauses +
-    TIA) as processor.
+    <strong>Hetzner Online GmbH (Germany)</strong> (provision of our own server for the self-hosted backend: database,
+    authentication, storage, Edge Functions — server location Nuremberg, Germany) as processor.
   </li>
   <li><strong>Email/SMTP Delivery Provider</strong> for transactional sign-in and verification emails as processor.</li>
   <li>
@@ -479,4 +475,4 @@
   you of material changes in the app and make the current version available at any time under
   <em>Profile &gt; Privacy</em>.
 </p>
-<p><strong>Legal version:</strong> 2026-12-23</p>
+<p><strong>Legal version:</strong> 2026-12-27</p>

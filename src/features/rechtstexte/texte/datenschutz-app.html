@@ -30,22 +30,19 @@
   Profildaten werden Partnern nicht pauschal offengelegt; bei einem Einkauf oder einer Einlösung vor Ort wird lediglich
   dein persönlicher Mitgliedscode bzw. Einlösecode zur Verbuchung verarbeitet (siehe Abschnitt 5).
 </p>
-<h2>3. Technische Infrastruktur und Hosting (Supabase)</h2>
+<h2>3. Technische Infrastruktur und Hosting (Hetzner)</h2>
 <p>
-  Für Datenbank, Authentifizierung, Dateispeicher (Storage) und serverseitige Funktionen (Edge Functions) nutzen wir die
-  Plattform <strong>Supabase</strong> (Vertragspartner: <strong>Supabase Pte. Ltd.</strong>, 65 Chulia Street #38-02/03,
-  OCBC Centre, Singapore 049513; technischer Support u. a. über die verbundene Gesellschaft
-  <strong>Supabase, Inc.</strong>, USA) als Auftragsverarbeiter gemäß Art. 28 DSGVO.
+  Für Datenbank, Authentifizierung, Dateispeicher (Storage) und serverseitige Funktionen (Edge Functions) betreiben wir
+  die Software <strong>Supabase</strong> selbst auf unserem eigenen Server bei der <strong>Hetzner Online GmbH</strong>,
+  Industriestr. 25, 91710 Gunzenhausen, Deutschland. Hetzner Online GmbH stellt uns diesen Server bereit und ist dabei
+  unser Auftragsverarbeiter gemäß Art. 28 DSGVO. Die Cloud-Dienste von Supabase nutzen wir dafür nicht.
 </p>
 <ul>
-  <li><strong>Datenstandort:</strong> EU-Region <code>eu-central-1</code> (Frankfurt am Main, Deutschland).</li>
+  <li><strong>Datenstandort:</strong> Serverstandort Nürnberg, Deutschland.</li>
   <li>
-    <strong>Drittlandhinweis:</strong> Die Anwendungsdaten werden in der Europäischen Union gespeichert. Da die
-    Vertragspartnerin ihren Sitz in Singapur hat und im Rahmen von Support, Infrastrukturbetrieb oder
-    Unterauftragsverarbeitern Zugriffe aus Drittländern (insbesondere Singapur und USA) nicht ausgeschlossen sind,
-    stützt sich eine etwaige Drittlandübermittlung auf <strong>EU-Standardvertragsklauseln (SCCs)</strong> gemäß Art. 46
-    Abs. 2 lit. c DSGVO in Verbindung mit einer Transfer-Folgenabschätzung (TIA) sowie ergänzenden technischen und
-    organisatorischen Schutzmaßnahmen.
+    <strong>Kein Drittlandtransfer durch das Hosting:</strong> Die Anwendungsdaten werden auf unserem Server in
+    Deutschland gespeichert und verarbeitet. Durch dieses Hosting findet keine Übermittlung in ein Land außerhalb der
+    EU/des EWR statt.
   </li>
   <li>
     <strong>Server- und Gateway-Protokolle:</strong> Beim Abruf unserer Schnittstellen protokolliert das API-Gateway
@@ -98,7 +95,7 @@
 <h3>4.3 System-E-Mails</h3>
 <p>
   Registrierungs-, Bestätigungs-, Magic-Link- und Passwort-Zurücksetzen-E-Mails werden über die
-  Authentifizierungs-Infrastruktur (Supabase Auth in Verbindung mit dem dort angebundenen
+  Authentifizierungs-Infrastruktur (selbst gehostetes Supabase Auth in Verbindung mit dem dort angebundenen
   SMTP-/E-Mail-Versanddienstleister als Auftragsverarbeiter gemäß Art. 28 DSGVO) versendet. Die E-Mail-Adresse wird
   ausschließlich für den Versand dieser angeforderten Systemnachrichten verwendet. Soweit der eingesetzte
   E-Mail-Versanddienstleister Daten außerhalb des EWR (z. B. in den USA) verarbeitet, erfolgt dies auf Grundlage
@@ -395,9 +392,9 @@
 </p>
 <ol>
   <li>
-    <strong>Supabase Pte. Ltd. (Singapur) / Supabase, Inc. (USA)</strong> (Hosting, Datenbank, Authentifizierung,
-    Storage, Edge Functions — Datenregion Frankfurt am Main, EU; Drittlandabsicherung über EU-Standardvertragsklauseln +
-    TIA) als Auftragsverarbeiter.
+    <strong>Hetzner Online GmbH (Deutschland)</strong> (Bereitstellung unseres eigenen Servers für das selbst gehostete
+    Backend: Datenbank, Authentifizierung, Storage, Edge Functions — Serverstandort Nürnberg, Deutschland) als
+    Auftragsverarbeiter.
   </li>
   <li>
     <strong>E-Mail-/SMTP-Versanddienstleister</strong> für transaktionale Anmelde- und Bestätigungs-E-Mails als
@@ -503,4 +500,4 @@
   Vorgaben ändern. Über wesentliche Änderungen informieren wir dich direkt in der App und stellen die aktuelle Fassung
   jederzeit unter <em>Profil &gt; Datenschutz</em> bereit.
 </p>
-<p><strong>Rechtsversion:</strong> 2026-12-23</p>
+<p><strong>Rechtsversion:</strong> 2026-12-27</p>
