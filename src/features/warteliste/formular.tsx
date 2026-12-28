@@ -32,8 +32,9 @@ export function WartelisteFormular() {
           Wir haben dir eine E-Mail geschickt. Öffne den Link darin und bestätige deine Anmeldung, dann stehst du auf der
           Warteliste.
         </p>
-        <p className="mt-3 text-lg text-text-leise">
-          Nichts angekommen? Sieh im Spam-Ordner nach oder trag dich in zehn Minuten noch einmal ein.
+        <p className="mt-3 text-lg font-semibold">
+          Hinweis: Schau zur Sicherheit auch in deinem Spam-Ordner nach, falls die E-Mail nicht sofort ankommt (oder trag dich
+          in zehn Minuten noch einmal ein).
         </p>
       </div>
     );

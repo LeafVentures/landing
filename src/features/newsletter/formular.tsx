@@ -33,8 +33,11 @@ export function NewsletterFormular() {
             Schau in dein Postfach.
           </p>
           <p className="mt-1">
-            Wir haben dir eine E-Mail geschickt. Öffne den Link darin und bestätige, dann ist der Newsletter bestellt. Nichts
-            angekommen? Sieh im Spam-Ordner nach oder versuch es in zehn Minuten noch einmal.
+            Wir haben dir eine E-Mail geschickt. Öffne den Link darin und bestätige, dann ist der Newsletter bestellt.
+          </p>
+          <p className="mt-2 font-semibold">
+            Hinweis: Schau zur Sicherheit auch in deinem Spam-Ordner nach, falls die E-Mail nicht sofort ankommt (oder versuch
+            es in zehn Minuten noch einmal).
           </p>
         </div>
       ) : (
